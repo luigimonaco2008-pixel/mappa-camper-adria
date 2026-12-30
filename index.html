@@ -821,6 +821,10 @@ svg.leaflet-image-layer.leaflet-interactive path {
   table.tolls tbody tr + tr td{border-top:1px solid var(--line)}
   table.tolls td.km,table.tolls th.km{text-align:right;white-space:nowrap;color:var(--muted);font-weight:650}
   table.tolls td.cost,table.tolls th.cost{text-align:right;white-space:nowrap;font-weight:800;color:var(--amber)}
+  table.tolls td.rate,table.tolls th.rate{text-align:right;white-space:nowrap;color:var(--muted);font-weight:650}
+  .country-flag{display:inline-block;background:rgba(0,122,255,.12);color:#005ecb;border-radius:999px;padding:2px 8px;font-size:12px;font-weight:800;margin-top:4px}
+  .vignette-warn{margin-top:10px;padding:13px 14px;border-radius:18px;background:rgba(255,149,0,.14);color:#7a4a00;font-size:14.5px;line-height:1.45}
+  .vignette-warn b{color:#5c3700}
   table.tolls tfoot td{border-top:2px solid var(--line);font-weight:850;font-size:16px}
   .tratta{font-weight:750}.tratta .code{color:var(--amber)}.tratta-sub{color:var(--muted);font-size:12.5px;margin-top:2px;line-height:1.4}
   .estimate-tag{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.06em;color:#5c4300;background:#ffcc00;border-radius:5px;padding:2px 6px;vertical-align:2px;margin-left:7px}
@@ -976,7 +980,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <div class="banner note">
         <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.1" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M12 11v5"/></svg>
         <div>
-          <p><b>Questi costi sono una stima, non il prezzo esatto del casello.</b> Sono calcolati con una tariffa media Classe B di <b id="tariff-echo">0,115 €/km</b> sui chilometri a pedaggio rilevati sul percorso. Il prezzo reale varia per concessionaria, tratta e arrotondamenti.</p>
+          <p><b>Questi costi sono una stima, non il prezzo esatto del casello.</b> Sono calcolati con tariffe medie indicative 2026 per Paese (Italia Classe B <b id="tariff-echo">0,115 €/km</b>, modificabile) sui chilometri a pedaggio rilevati. Vignette e pedaggi speciali sono segnalati a parte e non sommati. Prezzi da verificare prima di partire: variano per concessionaria, tratta e arrotondamenti.</p>
           <p class="small">Per i prezzi esatti casello per casello serve un servizio a chiave (TollGuru o HERE): la chiave si inserisce in <b>CONFIG</b>, in alto nel codice di questa pagina. Senza chiave l'app funziona lo stesso, con la stima.</p>
         </div>
       </div>
@@ -1012,8 +1016,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5a4.5 4.5 0 1 0 0 7M6.5 10h6M6.5 14h6"/></svg>
         </span>
         <div class="grow">
-          <div class="title">Tariffa pedaggio Classe B</div>
-          <div class="sub">Stima media modificabile, per km a pedaggio</div>
+          <div class="title">Tariffa pedaggio Italia Classe B</div>
+          <div class="sub">Altri Paesi: tariffe indicative automatiche per confine</div>
         </div>
         <label class="tariff-input">
           <input id="tariff-input" type="number" inputmode="decimal" step="0.005" min="0" max="1" value="0.115" aria-label="Tariffa Classe B in euro al chilometro">
@@ -1055,7 +1059,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
    - Ricerca luoghi con suggerimenti: Photon (gratis, senza chiave)
    - Routing con vincoli dimensionali: Valhalla pubblico, profilo
      "truck" con altezza/peso/lunghezza/larghezza del camper
-   - Pedaggi: STIMA Classe B in €/km (modificabile in interfaccia)
+   - Pedaggi: STIMA per Paese in €/km (Italia modificabile; vignette a parte)
 
    >>> PEDAGGI ESATTI (opzionale) <<<
    Il prezzo esatto casello per casello richiede un servizio dedicato
@@ -1080,7 +1084,18 @@ const CONFIG = {
     tollClass: "B"      // classe pedaggio italiana (2 assi, >1,3 m asse anteriore)
   },
   maxSpeedKmh: 90,             // velocità massima camper per la stima tempi
-  tariffaClasseBEurKm: 0.115,   // stima media Classe B €/km (modificabile in UI)
+  tariffaClasseBEurKm: 0.115,   // Italia Classe B €/km (modificabile in UI)
+  /* Stime indicative 2026 per camper ~3,5 t, da verificare prima di partire.
+     rate:null = vignetta/forfait: avviso separato, NON sommato al totale. */
+  tariffePaese: {
+    IT:{nome:"Italia",rate:0.115}, FR:{nome:"Francia",rate:0.16},
+    ES:{nome:"Spagna",rate:0.12}, PT:{nome:"Portogallo",rate:0.11},
+    HR:{nome:"Croazia",rate:0.09}, DE:{nome:"Germania",rate:0},
+    SI:{nome:"Slovenia",rate:null,vignetta:"Vignetta elettronica obbligatoria sulle autostrade slovene: acquistala prima del confine, non è inclusa nel totale."},
+    AT:{nome:"Austria",rate:null,vignetta:"Vignetta obbligatoria sulle autostrade austriache; alcuni tunnel/valichi (es. Brennero) hanno pedaggio speciale a parte. Non inclusi nel totale."},
+    CH:{nome:"Svizzera",rate:null,vignetta:"Vignetta autostradale annuale obbligatoria in Svizzera (anche per un solo giorno): non inclusa nel totale."},
+    XX:{nome:"Altro Paese",rate:0.10}
+  },
 
   /* Servizi gratuiti, nessuna chiave */
   valhallaUrl: "https://valhalla1.openstreetmap.de/route",
@@ -1396,16 +1411,47 @@ async function valhallaRoute(from, to) {
   return data.trip;
 }
 
-/* Raggruppa le manovre a pedaggio consecutive in tratte per autostrada */
+
+/* Paese approssimato da coordinate: poligoni grossolani dei confini,
+   sufficienti a scegliere la tariffa. Vicino ai confini può sbagliare
+   di pochi km: è una stima, i cartelli e le vignette reali prevalgono. */
+const COUNTRY_POLYS = {
+  PT:[[42,-9.5],[42,-8.2],[37,-7.5],[37,-9.5]],
+  ES:[[43.8,-9.3],[43.8,-1.8],[42.4,3.2],[39.5,0.3],[36.7,-2.2],[36,-5.4],[37,-7.5],[42,-8.2],[42,-9.5]],
+  FR:[[51.1,1.6],[49.7,6.2],[48.9,8.2],[47.6,7.6],[46.4,6.8],[45.9,6.9],[44.2,7.0],[43.6,7.5],[43.2,5.1],[42.4,3.2],[42.4,-1.8],[43.8,-1.8],[48.4,-4.8],[49.7,-1.9]],
+  CH:[[47.8,5.9],[47.6,7.6],[47.7,8.6],[47.5,9.7],[46.9,10.5],[46.4,10.4],[46.2,8.9],[45.9,6.9],[46.4,6.8]],
+  DE:[[55,8],[54.9,14.4],[51,14.8],[49,13.8],[47.7,13],[47.5,9.7],[47.7,8.6],[47.6,7.6],[48.9,8.2],[49.7,6.2],[51.1,6],[53.5,7]],
+  AT:[[49,13.8],[48.9,16.9],[47.9,16.9],[46.9,15],[46.6,13.7],[46.85,11.4],[47.3,10.4],[47.7,13]],
+  SI:[[46.9,13.7],[46.9,15],[46.7,16.6],[45.95,16.1],[45.4,14.2],[45.55,13.9]],
+  HR:[[46.7,16.6],[45.8,16.2],[45.2,18.5],[44.3,19.4],[42.6,18.4],[42.4,17.1],[43.5,15.5],[44.9,14.3],[45.4,14.2]],
+  IT:[[47.1,6.8],[46.9,10.5],[46.6,13.7],[45.7,13.85],[45.5,12.4],[44.3,12.3],[42.4,14.7],[40.1,18.5],[38,16.6],[37.9,15.7],[40,15.5],[41.2,13.6],[43.6,10.3],[44.1,9.7],[44.0,8.0],[43.75,7.55],[44.2,7.0],[45.9,6.9]]
+};
+function pointInPoly(lat,lon,poly){let inside=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const yi=poly[i][0],xi=poly[i][1],yj=poly[j][0],xj=poly[j][1];if(((yi>lat)!==(yj>lat))&&(lon<(xj-xi)*(lat-yi)/(yj-yi)+xi))inside=!inside;}return inside;}
+function countryAt(coord){
+  if(!coord)return "XX"; const [lat,lon]=coord;
+  /* ordine: Paesi piccoli prima, per non essere coperti dai vicini */
+  for(const code of ["SI","CH","PT","AT","HR","DE","FR","ES","IT"])
+    if(pointInPoly(lat,lon,COUNTRY_POLYS[code]))return code;
+  return "XX";
+}
+function tariffFor(country){
+  const t=CONFIG.tariffePaese[country]||CONFIG.tariffePaese.XX;
+  return country==="IT"?state.tariff:t.rate;
+}
+
+/* Raggruppa le manovre a pedaggio consecutive in tratte per autostrada e Paese */
 function buildTollSegments(maneuvers, coords) {
   const segments = [];
   let current = null;
   maneuvers.forEach((m) => {
     if (!maneuverIsToll(m)) { current = null; return; }
     const code = motorwayCode(m);
-    if (!current || (code && current.code && code !== current.code)) {
+    const midCoord = coords[Math.min(Math.floor((m.begin_shape_index + m.end_shape_index) / 2), coords.length - 1)];
+    const country = countryAt(midCoord);
+    if (!current || (code && current.code && code !== current.code) || country !== current.country) {
       current = {
-        code: code || (current && current.code) || "Pedaggio",
+        code: code || "Pedaggio",
+        country: country,
         name: motorwayName(m),
         km: 0,
         startIdx: m.begin_shape_index, endIdx: m.end_shape_index,
@@ -1461,29 +1507,43 @@ function drawRoute(coords, maneuvers) {
 
 function renderTollTable(segments) {
   const wrap = $("toll-table-wrap");
+  const vignetteCountries = [...new Set((state.lastRoute ? state.lastRoute.countries : [])
+    .concat(segments.map((s) => s.country))
+    .filter((c) => CONFIG.tariffePaese[c] && CONFIG.tariffePaese[c].vignetta))];
+  const vignetteHtml = vignetteCountries.length
+    ? '<div class="vignette-warn"><b>⚠ Vignette e pedaggi speciali (non sommati):</b><br>' +
+      vignetteCountries.map((c) => "<b>" + escapeHtml(CONFIG.tariffePaese[c].nome) + ":</b> " +
+        escapeHtml(CONFIG.tariffePaese[c].vignetta)).join("<br>") + "</div>"
+    : "";
   if (!segments.length) {
-    wrap.innerHTML = '<div class="list"><div class="no-tolls"><b>Nessun pedaggio su questo percorso.</b> ' +
-      "Tutte le tratte rilevate sono gratuite: totale pedaggi " + fmtEur(0) + ".</div></div>";
+    wrap.innerHTML = '<div class="list"><div class="no-tolls"><b>Nessun pedaggio chilometrico su questo percorso.</b> ' +
+      "Totale pedaggi " + fmtEur(0) + ".</div></div>" + vignetteHtml;
     $("stat-toll").textContent = fmtEur(0);
     return;
   }
   let totalKm = 0, totalCost = 0;
-  const rows = segments.map((s, i) => {
-    const cost = s.km * state.tariff;
-    totalKm += s.km; totalCost += cost;
+  const rows = segments.map((s) => {
+    const info = CONFIG.tariffePaese[s.country] || CONFIG.tariffePaese.XX;
+    const rate = tariffFor(s.country);
+    const cost = rate === null ? null : s.km * rate;
+    totalKm += s.km; if (cost !== null) totalCost += cost;
     const title = '<span class="code">' + escapeHtml(s.code) + "</span>" +
       (s.name ? " — " + escapeHtml(s.name) : "");
     const entry = s.entryLabel || ("Ingresso in " + s.code);
     const exit = s.exitLabel || ("Uscita da " + s.code);
+    const rateTxt = rate === null ? "vignetta" : rate.toLocaleString("it-IT",{minimumFractionDigits:3,maximumFractionDigits:3}) + " €/km";
+    const costTxt = cost === null ? "a parte" : (rate === 0 ? "gratis" : fmtEur(cost));
     return "<tr><td><div class=\"tratta\">" + title + '</div>' +
+      '<span class="country-flag">' + escapeHtml(info.nome) + '</span>' +
       '<div class="tratta-sub">' + escapeHtml(entry) + " → " + escapeHtml(exit) + "</div></td>" +
-      '<td class="km">' + fmtKm(s.km) + '</td><td class="cost">' + fmtEur(cost) + "</td></tr>";
+      '<td class="km">' + fmtKm(s.km) + '</td><td class="rate">' + rateTxt + '</td>' +
+      '<td class="cost">' + costTxt + "</td></tr>";
   }).join("");
   wrap.innerHTML =
-    '<table class="tolls"><thead><tr><th>Tratta a pedaggio</th><th class="km">Km</th>' +
-    '<th class="cost">Stima Classe B</th></tr></thead><tbody>' + rows + "</tbody>" +
-    '<tfoot><tr><td>Totale pedaggi (stima)</td><td class="km">' + fmtKm(totalKm) + '</td>' +
-    '<td class="cost">' + fmtEur(totalCost) + "</td></tr></tfoot></table>";
+    '<table class="tolls"><thead><tr><th>Tratta / Paese</th><th class="km">Km</th>' +
+    '<th class="rate">Tariffa</th><th class="cost">Stima</th></tr></thead><tbody>' + rows + "</tbody>" +
+    '<tfoot><tr><td>Totale pedaggi (stima, senza vignette)</td><td class="km">' + fmtKm(totalKm) + '</td><td></td>' +
+    '<td class="cost">' + fmtEur(totalCost) + "</td></tr></tfoot></table>" + vignetteHtml;
   $("stat-toll").textContent = fmtEur(totalCost);
 }
 
@@ -1556,7 +1616,9 @@ async function calculateRoute() {
     const distanceKm = trip.summary.length;
     const timeSec = cappedTimeSeconds(maneuvers) || trip.summary.time;
 
-    state.lastRoute = { coords, maneuvers, segments, distanceKm, timeSec };
+    const countries = [...new Set(maneuvers.map((m) =>
+      countryAt(coords[Math.min(Math.floor((m.begin_shape_index + m.end_shape_index) / 2), coords.length - 1)])))];
+    state.lastRoute = { coords, maneuvers, segments, distanceKm, timeSec, countries };
     drawRoute(coords, maneuvers);
     $("stat-distance").innerHTML = distanceKm.toLocaleString("it-IT", { maximumFractionDigits: 0 }) + " <small>km</small>";
     $("stat-time").textContent = fmtTime(timeSec);

@@ -846,6 +846,168 @@ svg.leaflet-image-layer.leaflet-interactive path {
     #panel[data-state="expanded"]{height:calc(100dvh - 32px)}
   }
   @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ============================================================
+   MAPPA CAMPER ADRIA — upgrade: POI, tappe, costi, meteo,
+   salvati, checklist, documenti, navigazione GPS.
+   Stile iOS / Apple Maps, coerente con le variabili esistenti
+   (--glass, --card, --card-2, --line, --text, --muted, --blue,
+   --orange, --green, --amber, --red). Da incollare in fondo
+   al blocco <style> principale.
+   ============================================================ */
+
+/* --- Pulsanti a pillola (chip) --- */
+.chip-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:42px;padding:9px 15px;border:0;border-radius:999px;
+  background:var(--card-2,rgba(118,118,128,.14));color:var(--blue,#007aff);
+  font-size:14.5px;font-weight:700;line-height:1.15;text-align:center;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;
+  transition:background .18s,color .18s,transform .12s;
+}
+.chip-btn:active{transform:scale(.97)}
+.chip-btn.on{background:var(--blue,#007aff);color:#fff;box-shadow:0 6px 18px rgba(0,122,255,.30)}
+.chip-btn:disabled{opacity:.5;cursor:wait;transform:none}
+.chip-btn.danger{color:var(--red,#d70015)}
+.chip-btn.danger.on{background:var(--red,#d70015);color:#fff;box-shadow:0 6px 18px rgba(215,0,21,.28)}
+.chip-btn.small{min-height:36px;padding:7px 12px;font-size:13.5px}
+
+/* Riga di pulsanti: va a capo su schermi stretti */
+.btn-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 2px 4px}
+.btn-row .chip-btn{flex:1 1 auto}
+
+/* --- Voci elenco: POI / alternative / salvati / cronologia / tappe --- */
+.poi-item,.alt-item,.saved-item{
+  display:flex;align-items:center;gap:11px;width:100%;
+  padding:12px 14px;min-height:56px;text-align:left;
+  background:transparent;border:0;color:var(--text,#1c1c1e);
+}
+.poi-item + .poi-item,.alt-item + .alt-item,.saved-item + .saved-item{
+  border-top:1px solid var(--line,rgba(60,60,67,.16));
+}
+button.poi-item,button.alt-item,button.saved-item{cursor:pointer;font:inherit}
+button.poi-item:active,button.alt-item:active,button.saved-item:active{background:rgba(0,122,255,.08)}
+.alt-item.current{background:rgba(0,122,255,.10)}
+.alt-item.current .item-title{color:var(--blue,#007aff)}
+.item-grow{flex:1;min-width:0}
+.item-title{font-weight:700;font-size:15px;line-height:1.3;overflow-wrap:anywhere}
+.item-sub{color:var(--muted,#636366);font-size:12.5px;line-height:1.4;margin-top:2px;overflow-wrap:anywhere}
+.item-sub .warn{color:var(--amber,#b25000);font-weight:750}
+.item-sub .bad{color:var(--red,#d70015);font-weight:750}
+.item-actions{flex:none;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.item-dist{flex:none;color:var(--muted,#636366);font-weight:700;font-size:13.5px;white-space:nowrap}
+.empty-note{padding:14px;color:var(--muted,#636366);font-size:14px;line-height:1.5}
+.empty-note b{color:var(--text,#1c1c1e)}
+.list-note{margin:8px 4px 0;color:var(--muted,#636366);font-size:12.5px;line-height:1.5}
+
+/* --- Input compatti (consumo, prezzo carburante) --- */
+.mini-input{
+  display:inline-flex;align-items:center;gap:5px;flex:none;
+  color:var(--muted,#636366);font-weight:650;font-size:14px;white-space:nowrap;
+}
+.mini-input input{
+  width:74px;background:rgba(255,255,255,.85);border:0;border-radius:10px;
+  padding:8px 9px;font-size:15px;font-weight:700;text-align:right;
+  min-height:40px;outline:0;color:var(--text,#1c1c1e);
+}
+.mini-input input:focus{box-shadow:0 0 0 3px rgba(0,122,255,.28)}
+
+/* --- Input data (scadenze documenti) --- */
+.date-input{
+  background:rgba(255,255,255,.85);border:0;border-radius:10px;
+  padding:8px 9px;font-size:14.5px;font-weight:650;min-height:40px;
+  outline:0;color:var(--text,#1c1c1e);font-family:inherit;max-width:158px;
+}
+.date-input:focus{box-shadow:0 0 0 3px rgba(0,122,255,.28)}
+.doc-status{display:block;font-size:12.5px;font-weight:700;margin-top:3px;color:var(--muted,#636366)}
+.doc-status.ok{color:var(--green,#248a3d)}
+.doc-status.warn{color:var(--amber,#b25000)}
+.doc-status.bad{color:var(--red,#d70015)}
+
+/* --- Checklist partenza --- */
+.check-row{
+  display:flex;align-items:center;gap:12px;padding:11px 14px;min-height:52px;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;
+}
+.check-row + .check-row{border-top:1px solid var(--line,rgba(60,60,67,.16))}
+.check-row input[type="checkbox"]{
+  -webkit-appearance:none;appearance:none;flex:none;margin:0;
+  width:27px;height:27px;border-radius:50%;cursor:pointer;
+  border:2px solid rgba(60,60,67,.35);background:rgba(255,255,255,.7);
+  display:grid;place-items:center;transition:background .16s,border-color .16s;
+}
+.check-row input[type="checkbox"]:checked{background:#34c759;border-color:#34c759}
+.check-row input[type="checkbox"]:checked::after{
+  content:"";width:12px;height:7px;margin-top:-2px;
+  border-left:3px solid #fff;border-bottom:3px solid #fff;transform:rotate(-45deg);
+}
+.check-row .check-label{flex:1;min-width:0;font-size:15px;font-weight:600;line-height:1.35}
+.check-row.done .check-label{color:var(--muted,#636366);text-decoration:line-through}
+
+/* --- Costo totale viaggio --- */
+#total-cost{font-size:21px;font-weight:850;letter-spacing:-.02em;color:var(--text,#1c1c1e);white-space:nowrap}
+#total-cost-detail{color:var(--muted,#636366);font-size:12.5px;line-height:1.5;margin-top:2px}
+
+/* --- Meteo destinazione --- */
+#weather .weather-now{font-size:17px;font-weight:800;line-height:1.3}
+#weather .weather-days{margin-top:8px}
+#weather .weather-day{
+  display:flex;justify-content:space-between;gap:10px;padding:7px 0;
+  font-size:14px;border-top:1px solid var(--line,rgba(60,60,67,.16));
+}
+#weather .weather-day:first-child{border-top:0}
+#weather .weather-day .wd-name{font-weight:700;text-transform:capitalize}
+#weather .weather-day .wd-vals{color:var(--muted,#636366);font-weight:650;text-align:right}
+
+/* --- Marker POI sulla mappa (divIcon Leaflet) --- */
+.poi-pin,.bridge-pin,.fuel-pin,.water-pin{
+  width:32px;height:32px;border-radius:50%;display:grid;place-items:center;
+  border:2.5px solid #fff;box-shadow:0 4px 14px rgba(0,0,0,.35);
+  color:#fff;font-size:15px;font-weight:800;line-height:1;
+}
+.poi-pin{background:#34c759}              /* sosta camper */
+.fuel-pin{background:#ff9500}             /* distributore */
+.water-pin{background:#0a84ff}            /* acqua / carico-scarico */
+.bridge-pin{background:#ff3b30;font-size:17px} /* ponte basso / divieto */
+
+/* --- Pannello navigazione GPS (sopra la mappa, fuori dal foglio) --- */
+#nav-panel{
+  position:absolute;z-index:950;
+  top:calc(12px + var(--safe-top,0px));left:50%;
+  width:min(560px,calc(100% - 24px));
+  transform:translate(-50%,-18px);opacity:0;pointer-events:none;
+  border-radius:24px;padding:16px 18px 14px;
+  background:var(--glass-strong,rgba(255,255,255,.94));
+  backdrop-filter:blur(20px) saturate(1.7);-webkit-backdrop-filter:blur(20px) saturate(1.7);
+  border:1px solid rgba(255,255,255,.65);
+  box-shadow:0 14px 40px rgba(0,0,0,.26);
+  transition:opacity .25s,transform .3s cubic-bezier(.32,.72,.24,1);
+}
+#nav-panel.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+#nav-instruction{
+  font-size:21px;font-weight:800;line-height:1.25;letter-spacing:-.01em;
+  color:var(--text,#1c1c1e);overflow-wrap:anywhere;
+}
+#nav-meta{
+  margin-top:6px;font-size:14px;font-weight:650;line-height:1.45;
+  color:var(--muted,#636366);
+}
+#nav-panel .btn-row{margin:12px 0 0}
+#nav-panel .chip-btn{flex:0 1 auto}
+
+/* Desktop: pannello navigazione in alto a destra, foglio a sinistra */
+@media (min-width:761px){
+  #nav-panel{
+    left:auto;right:16px;top:16px;width:384px;
+    transform:translateY(-18px);
+  }
+  #nav-panel.show{transform:translateY(0)}
+  #nav-instruction{font-size:23px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .chip-btn,#nav-panel,.check-row input[type="checkbox"]{transition:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -994,6 +1156,153 @@ svg.leaflet-image-layer.leaflet-interactive path {
       </details>
     </section>
 
+<!-- ============================================================
+     MAPPA CAMPER ADRIA — sezioni upgrade da incollare dentro
+     .sheet-scroll (dopo #results, prima di "Impostazioni mezzo"
+     o in fondo: l'ordine qui sotto è quello consigliato).
+     Il pannello #nav-panel in fondo va invece FUORI dal foglio,
+     dentro #app sopra la mappa (come .map-controls).
+     ============================================================ -->
+
+<!-- Navigazione GPS -->
+<p class="section-title">Navigazione</p>
+<div class="btn-row">
+  <button class="chip-btn" id="nav-start" type="button">Avvia navigazione GPS</button>
+  <button class="chip-btn" id="nav-preview" type="button">Anteprima indicazioni</button>
+  <button class="chip-btn danger" id="nav-stop" type="button">Ferma</button>
+</div>
+<p class="list-note">Indicazioni vocali in italiano e schermo sempre acceso durante la guida (se il browser lo consente). Se esci dal percorso di oltre 80 m, ricalcolo automatico. Limite onesto: è una guida di base dal browser, non un navigatore dedicato — in galleria o senza campo il GPS può saltare, e le indicazioni restano quelle del percorso calcolato per il camper.</p>
+
+<!-- Percorsi alternativi -->
+<p class="section-title">Percorsi alternativi</p>
+<div class="list" id="alternatives">
+  <div class="empty-note">Calcola un percorso: se il motore di routing propone alternative, compaiono qui con distanza, tempo e pedaggi stimati. Non sempre esistono alternative sensate, soprattutto con i vincoli del camper.</div>
+</div>
+
+<!-- Soste, acqua, carburante, ponti bassi, divieti -->
+<p class="section-title">Soste e servizi vicino al percorso</p>
+<div class="btn-row">
+  <button class="chip-btn" type="button" data-poi="stay">Aree sosta e campeggi</button>
+  <button class="chip-btn" type="button" data-poi="water">Carico/scarico e GPL</button>
+  <button class="chip-btn" type="button" data-poi="fuel">Distributori</button>
+  <button class="chip-btn" id="bridges-btn" type="button">Ponti bassi sul percorso</button>
+  <button class="chip-btn" id="ztl-btn" type="button">Divieti camper / ZTL</button>
+</div>
+<div class="list" id="poi-results">
+  <div class="empty-note">Tocca una categoria: cerco entro 15 km dalla destinazione e da metà percorso. I dati sono di OpenStreetMap (Overpass), gratuiti ma incompleti: un'area può mancare, essere chiusa o non accettare camper da 6,3 m. Verifica sempre sul posto e, per le soste, le regole del Comune.</div>
+</div>
+<p class="list-note">Ponti bassi: segnalo i limiti di altezza noti sotto i 3,4 m entro 350 m dal percorso. Dove OpenStreetMap non ha il dato, non posso avvisarti: i cartelli sul posto restano la verità, soprattutto con 3,2 m di altezza. Divieti: mostro solo quelli registrati in OpenStreetMap come divieto ai camper (<code>access:motorhome=no</code>): le ZTL con varchi e orari non sono censite ovunque e non le conosco in tempo reale.</p>
+
+<!-- Tappe intermedie e tappe notte -->
+<p class="section-title">Tappe intermedie</p>
+<div class="list" id="stops-list">
+  <div class="empty-note">Nessuna tappa intermedia: il percorso va diretto alla destinazione.</div>
+</div>
+<div class="btn-row">
+  <button class="chip-btn" id="add-stop" type="button">Aggiungi tappa</button>
+  <button class="chip-btn" id="night-stops" type="button">Suggerisci tappe notte ogni 350 km</button>
+</div>
+<div class="list" id="night-results" style="margin-top:8px">
+  <div class="empty-note">Per i viaggi lunghi propongo soste vicino ai punti del percorso a circa 350 km l'uno dall'altro. È un suggerimento basato sulla distanza, non sui tuoi orari: fermati prima se sei stanco, e verifica che la sosta sia aperta e adatta a un camper di 6,3 m.</div>
+</div>
+
+<!-- Costo totale: carburante + pedaggi -->
+<p class="section-title">Costo totale viaggio (stima)</p>
+<div class="list">
+  <div class="row">
+    <div class="grow">
+      <div class="title">Consumo camper</div>
+      <div class="sub">Litri ogni 100 km, a pieno carico è di più</div>
+    </div>
+    <label class="mini-input">
+      <input id="consumption" type="number" inputmode="decimal" step="0.5" min="1" max="40" value="11" aria-label="Consumo in litri ogni 100 chilometri">
+      l/100 km
+    </label>
+  </div>
+  <div class="row">
+    <div class="grow">
+      <div class="title">Prezzo carburante</div>
+      <div class="sub">Aggiornalo con il prezzo che trovi in viaggio</div>
+    </div>
+    <label class="mini-input">
+      <input id="fuel-price" type="number" inputmode="decimal" step="0.01" min="0" max="5" value="1.75" aria-label="Prezzo del carburante in euro al litro">
+      €/l
+    </label>
+  </div>
+  <div class="row">
+    <div class="grow">
+      <div class="title">Totale carburante + pedaggi</div>
+      <div id="total-cost-detail">Calcola un percorso per vedere la stima completa.</div>
+    </div>
+    <div id="total-cost">—</div>
+  </div>
+</div>
+<p class="list-note">Stima onesta: carburante calcolato su distanza, consumo e prezzo inseriti; pedaggi stimati a tariffa media, senza vignette e pedaggi speciali (segnalati a parte). Il costo vero dipende da traffico, vento, salite, stile di guida e prezzi reali ai distributori e ai caselli.</p>
+
+<!-- Meteo destinazione -->
+<p class="section-title">Meteo partenza e arrivo</p>
+<div class="list">
+  <div class="row" id="weather">
+    <div class="grow">
+      <div class="sub">Calcola un percorso per vedere il meteo previsto alla destinazione (Open-Meteo, gratis senza chiave). È una previsione: in montagna e sul mare può cambiare in poche ore.</div>
+    </div>
+  </div>
+</div>
+
+<!-- Luoghi salvati, condivisione, offline, cronologia -->
+<p class="section-title">Salvati, condivisione e offline</p>
+<div class="btn-row">
+  <button class="chip-btn" id="save-place" type="button">Salva destinazione</button>
+  <button class="chip-btn" id="share-route" type="button">Condividi percorso</button>
+  <button class="chip-btn" id="save-offline" type="button">Salva mappa offline</button>
+</div>
+<p class="list-note">Il link condiviso contiene partenza, destinazione e tappe: chi lo apre ritrova lo stesso viaggio (ma deve comunque ricalcolarlo con la connessione). Offline: salvo solo le tile stradali Esri dell'area e dello zoom che stai guardando ora (massimo 220), non un'intera regione — prima di partire inquadra la zona del viaggio e salvala, sapendo che routing, ricerca e meteo restano online.</p>
+<p class="section-title">Luoghi salvati</p>
+<div class="list" id="saved-places">
+  <div class="empty-note">Nessun luogo salvato. Imposta una destinazione e tocca «Salva destinazione»: resta salvata solo su questo dispositivo.</div>
+</div>
+<p class="section-title">Viaggi recenti</p>
+<div class="list" id="history-list">
+  <div class="empty-note">I percorsi calcolati compaiono qui, salvati solo su questo dispositivo. Tocca un viaggio per ricaricarlo.</div>
+</div>
+
+<!-- Checklist partenza -->
+<p class="section-title">Checklist partenza</p>
+<div class="list" id="checklist">
+  <div class="empty-note">Caricamento checklist…</div>
+</div>
+<div class="btn-row">
+  <button class="chip-btn" id="check-reset" type="button">Azzera checklist</button>
+</div>
+<p class="list-note">Otto controlli rapidi prima di partire, salvati su questo dispositivo. Non sostituisce il controllo vero del mezzo: gomme, livelli, luci e fissaggi vanno verificati di persona.</p>
+
+<!-- Scadenze documenti -->
+<p class="section-title">Scadenze documenti</p>
+<div class="list">
+  <div class="row" data-doc="revisione">
+    <div class="grow">
+      <div class="title">Revisione</div>
+      <span class="doc-status" data-doc="revisione">Data non inserita</span>
+    </div>
+    <input class="date-input doc-date" type="date" data-doc="revisione" aria-label="Scadenza revisione">
+  </div>
+  <div class="row" data-doc="assicurazione">
+    <div class="grow">
+      <div class="title">Assicurazione</div>
+      <span class="doc-status" data-doc="assicurazione">Data non inserita</span>
+    </div>
+    <input class="date-input doc-date" type="date" data-doc="assicurazione" aria-label="Scadenza assicurazione">
+  </div>
+  <div class="row" data-doc="vignetta">
+    <div class="grow">
+      <div class="title">Vignetta autostradale</div>
+      <span class="doc-status" data-doc="vignetta">Data non inserita</span>
+    </div>
+    <input class="date-input doc-date" type="date" data-doc="vignetta" aria-label="Scadenza vignetta autostradale">
+  </div>
+</div>
+<p class="list-note">Inserisci le scadenze a mano: ti avviso qui dentro quando mancano 30 giorni o meno. È solo un promemoria salvato su questo dispositivo, nessuna notifica se non apri l'app: le date ufficiali sono quelle sui documenti e sulle polizze.</p>
+
     <!-- Impostazioni mezzo -->
     <p class="section-title">Impostazioni mezzo</p>
     <div class="list">
@@ -1046,6 +1355,13 @@ svg.leaflet-image-layer.leaflet-interactive path {
   </aside>
 
   <!-- ================= MAPPA ================= -->
+<div id="nav-panel" role="status" aria-live="polite" aria-label="Indicazioni di navigazione">
+  <div id="nav-instruction">Navigazione non attiva</div>
+  <div id="nav-meta">Calcola un percorso e tocca «Avvia navigazione GPS».</div>
+  <div class="btn-row">
+    <button class="chip-btn danger" id="nav-stop2" type="button">Ferma navigazione</button>
+  </div>
+</div>
   <main id="map" aria-label="Mappa del percorso"></main>
 </div>
 
@@ -1117,7 +1433,8 @@ const state = {
   lastRoute: null,      // ultimo risultato Valhalla elaborato (per ricalcolo tariffa)
   activeField: null,    // "from" | "to" mentre si scrive
   suggestions: [],
-  highlight: -1
+  highlight: -1,
+  stops: []
 };
 
 /* ---------------- Elementi UI ---------------- */
@@ -1379,10 +1696,10 @@ function motorwayName(m) {
   return (m.street_names || []).find((n) => !/^A\s?\d/.test(n.trim()) && !/^E\s?\d/.test(n.trim())) || "";
 }
 
-async function valhallaRoute(from, to) {
+async function valhallaRoute(from, to, withAlternates) {
   const v = CONFIG.vehicle;
   const body = {
-    locations: [{ lat: from.lat, lon: from.lon }, { lat: to.lat, lon: to.lon }],
+    locations: [from, ...state.stops, to].map(p=>({lat:p.lat,lon:p.lon})),
     costing: "truck",
     costing_options: {
       truck: {
@@ -1394,6 +1711,7 @@ async function valhallaRoute(from, to) {
         use_highways: $("avoid-highways").checked ? 0 : 1
       }
     },
+    alternates: withAlternates ? 2 : 0,
     units: "kilometers",
     language: "it-IT",
     directions_options: { units: "kilometers" }
@@ -1408,6 +1726,7 @@ async function valhallaRoute(from, to) {
     const msg = data && (data.error || data.error_code);
     throw new Error(msg ? "Valhalla: " + msg : "Routing non disponibile (HTTP " + res.status + ")");
   }
+  data.trip.alternates = data.alternates || [];
   return data.trip;
 }
 
@@ -1608,7 +1927,9 @@ async function calculateRoute() {
   try {
     const from = await resolveField("from", fromInput);
     const to = await resolveField("to", toInput);
-    const trip = await valhallaRoute(from, to);
+    const trip = await valhallaRoute(from, to, true);
+    applyTrip(trip, from, to);
+    return;
     const leg = trip.legs[0];
     const coords = decodeShape(leg.shape, 6);
     const maneuvers = leg.maneuvers || [];
@@ -1738,6 +2059,1178 @@ sheetHead.addEventListener("keydown", (e) => {
 window.addEventListener("load", () => {
   setTimeout(() => { map.invalidateSize(); calculateRoute(); }, 60);
 });
+
+/* ============================================================
+   MAPPA CAMPER ADRIA — upgrade (vanilla JS, scope globale)
+   Da incollare nel blocco <script> principale DOPO la definizione
+   di panel/setSheetState e PRIMA del window load che calcola la demo,
+   oppure in un secondo <script> subito dopo quello principale.
+   Usa i globali esistenti: $, state, map, L, CONFIG, escapeHtml,
+   fmtKm, fmtEur, fmtTime, decodeShape, buildTollSegments, countryAt,
+   tariffFor, cappedTimeSeconds, drawRoute, renderTollTable,
+   renderSteps, labelSegmentEnds, setSheetState, panel, resolveField,
+   calculateRoute, syncMarkers, fromInput, toInput, setStatus e la
+   variabile let gpsMarker già esistente.
+   Integrazione richiesta nel codice esistente:
+   - valhallaRoute: locations = [from, ...state.stops, to] e
+     "alternates": 2 nel body; restituire il trip con
+     trip.alternates = data.alternates (se presenti).
+   - calculateRoute: sostituire l'elaborazione manuale con
+     applyTrip(trip, from, to).
+   - Service worker: servire anche la cache "camper-tiles-v5"
+     per le tile Esri salvate offline.
+   ============================================================ */
+
+state.stops = Array.isArray(state.stops) ? state.stops : [];
+
+var OVERPASS_URL = "https://overpass-api.de/api/interpreter";
+var poiLayer = L.layerGroup().addTo(map);
+var altPool = [], altCurrentIdx = 0, altApplying = false;
+
+/* ---------------- Utilità ---------------- */
+function onId(id, ev, fn) { var el = $(id); if (el) el.addEventListener(ev, fn); }
+function storeGet(key, fallback) {
+  try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+  catch (e) { return fallback; }
+}
+function storeSet(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {} }
+function distM(lat1, lon1, lat2, lon2) {
+  var R = 6371000, p = Math.PI / 180;
+  var a = Math.sin((lat2 - lat1) * p / 2) * Math.sin((lat2 - lat1) * p / 2) +
+    Math.cos(lat1 * p) * Math.cos(lat2 * p) *
+    Math.sin((lon2 - lon1) * p / 2) * Math.sin((lon2 - lon1) * p / 2);
+  return 2 * R * Math.asin(Math.sqrt(a));
+}
+function fmtDistM(m) {
+  if (m < 950) return Math.round(m / 10) * 10 + " m";
+  return fmtKm(m / 1000);
+}
+function routeCumKm(coords) {
+  var cum = [0];
+  for (var i = 1; i < coords.length; i++) {
+    cum.push(cum[i - 1] + distM(coords[i - 1][0], coords[i - 1][1], coords[i][0], coords[i][1]) / 1000);
+  }
+  return cum;
+}
+function lastCumKm() {
+  var r = state.lastRoute;
+  if (!r || !r.coords || !r.coords.length) return null;
+  if (!r._cumKm || r._cumKm.length !== r.coords.length) r._cumKm = routeCumKm(r.coords);
+  return r._cumKm;
+}
+/* Distanza punto->polilinea in metri (proiezione locale) */
+function distPointToRouteM(lat, lon, coords) {
+  var kx = 111320 * Math.cos(lat * Math.PI / 180), ky = 110540, best = Infinity;
+  for (var i = 1; i < coords.length; i++) {
+    var ax = (coords[i - 1][1] - lon) * kx, ay = (coords[i - 1][0] - lat) * ky;
+    var bx = (coords[i][1] - lon) * kx, by = (coords[i][0] - lat) * ky;
+    var dx = bx - ax, dy = by - ay, len2 = dx * dx + dy * dy;
+    var t = len2 ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / len2)) : 0;
+    var px = ax + t * dx, py = ay + t * dy, d = Math.sqrt(px * px + py * py);
+    if (d < best) best = d;
+  }
+  return best;
+}
+function sampledCoords(coords, maxPoints) {
+  if (coords.length <= maxPoints) return coords;
+  var stride = Math.ceil(coords.length / maxPoints), out = [];
+  for (var i = 0; i < coords.length; i += stride) out.push(coords[i]);
+  if (out[out.length - 1] !== coords[coords.length - 1]) out.push(coords[coords.length - 1]);
+  return out;
+}
+async function overpass(query) {
+  var ctrl = ("AbortController" in window) ? new AbortController() : null;
+  var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 35000) : null;
+  try {
+    var res = await fetch(OVERPASS_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: "data=" + encodeURIComponent(query),
+      signal: ctrl ? ctrl.signal : undefined
+    });
+    if (!res.ok) throw new Error("Overpass HTTP " + res.status);
+    var data = await res.json();
+    return data.elements || [];
+  } finally { if (timer) clearTimeout(timer); }
+}
+function elementLatLon(el) {
+  if (typeof el.lat === "number" && typeof el.lon === "number") return [el.lat, el.lon];
+  if (el.center) return [el.center.lat, el.center.lon];
+  if (el.geometry && el.geometry.length) {
+    var g = el.geometry[Math.floor(el.geometry.length / 2)];
+    return [g.lat, g.lon];
+  }
+  return null;
+}
+function setActiveChip(btn) {
+  document.querySelectorAll("[data-poi]").forEach(function (b) { b.classList.remove("on"); });
+  ["bridges-btn", "ztl-btn"].forEach(function (id) { var b = $(id); if (b) b.classList.remove("on"); });
+  if (btn) btn.classList.add("on");
+}
+function goPlace(place) {
+  state.to = { label: place.label, lat: place.lat, lon: place.lon };
+  toInput.value = place.label;
+  syncMarkers();
+  calculateRoute();
+}
+/* Elenco generico con azioni: show (mappa) / go (vai qui) / stop (tappa) */
+function renderActionList(containerId, items, actions, emptyHtml, headingHtml) {
+  var box = $(containerId);
+  if (!box) return;
+  if (!items.length) { box.innerHTML = emptyHtml; return; }
+  var labels = { show: "Mappa", go: "Vai qui", stop: "Tappa" };
+  box.innerHTML = (headingHtml || "") + items.map(function (it, i) {
+    var btns = actions.map(function (a) {
+      return '<button type="button" class="chip-btn small" data-act="' + a + '" data-i="' + i + '">' + labels[a] + "</button>";
+    }).join("");
+    return '<div class="poi-item"><div class="item-grow"><div class="item-title">' + escapeHtml(it.title) +
+      '</div><div class="item-sub">' + it.detailHtml + '</div></div>' +
+      '<div class="item-actions">' + btns + "</div></div>";
+  }).join("");
+  box.querySelectorAll("[data-act]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var it = items[Number(btn.dataset.i)];
+      if (!it) return;
+      if (btn.dataset.act === "show") {
+        map.flyTo([it.lat, it.lon], Math.max(map.getZoom(), 14));
+        if (panel.dataset.state === "expanded") setSheetState("medium");
+      } else if (btn.dataset.act === "go") {
+        goPlace({ label: it.label || it.title, lat: it.lat, lon: it.lon });
+      } else if (btn.dataset.act === "stop") {
+        addStop({ label: it.label || it.title, lat: it.lat, lon: it.lon }, true);
+      }
+    });
+  });
+}
+function showPoiMarkers(items, pinClass, symbol) {
+  poiLayer.clearLayers();
+  items.forEach(function (it) {
+    L.marker([it.lat, it.lon], {
+      icon: L.divIcon({
+        className: "", iconSize: [32, 32], iconAnchor: [16, 16],
+        html: '<div class="' + pinClass + '">' + symbol + "</div>"
+      })
+    }).addTo(poiLayer).bindPopup("<b>" + escapeHtml(it.title) + "</b><br>" + it.detailHtml);
+  });
+}
+
+/* ---------------- Aggregazione multi-leg + applicazione trip ---------------- */
+function aggregateTrip(trip) {
+  var coords = [], maneuvers = [], legKm = 0, legSec = 0;
+  (trip.legs || []).forEach(function (leg) {
+    var legCoords = decodeShape(leg.shape, 6);
+    var offset = coords.length ? coords.length - 1 : 0;
+    var start = coords.length ? 1 : 0; /* salta il punto di giunzione duplicato */
+    for (var i = start; i < legCoords.length; i++) coords.push(legCoords[i]);
+    (leg.maneuvers || []).forEach(function (m) {
+      var copy = Object.assign({}, m);
+      copy.begin_shape_index = (m.begin_shape_index || 0) + offset;
+      copy.end_shape_index = (m.end_shape_index || 0) + offset;
+      maneuvers.push(copy);
+    });
+    if (leg.summary) { legKm += leg.summary.length || 0; legSec += leg.summary.time || 0; }
+  });
+  var distanceKm = (trip.summary && trip.summary.length) || legKm;
+  var timeSec = cappedTimeSeconds(maneuvers) || (trip.summary && trip.summary.time) || legSec;
+  var segments = buildTollSegments(maneuvers, coords);
+  var seen = {}, countries = [];
+  maneuvers.forEach(function (m) {
+    var mid = coords[Math.min(Math.floor((m.begin_shape_index + m.end_shape_index) / 2), coords.length - 1)];
+    var c = countryAt(mid);
+    if (!seen[c]) { seen[c] = true; countries.push(c); }
+  });
+  return {
+    coords: coords, maneuvers: maneuvers, segments: segments,
+    distanceKm: distanceKm, timeSec: timeSec, countries: countries,
+    alternates: trip.alternates || null
+  };
+}
+function tollCostOf(segments) {
+  return (segments || []).reduce(function (sum, s) {
+    var rate = tariffFor(s.country);
+    return sum + (rate === null ? 0 : s.km * rate);
+  }, 0);
+}
+function applyTrip(trip, from, to) {
+  var agg = aggregateTrip(trip);
+  agg.from = from; agg.to = to;
+  state.from = from; state.to = to;
+  if (from && from.label) fromInput.value = from.label;
+  if (to && to.label) toInput.value = to.label;
+  syncMarkers();
+  state.lastRoute = agg;
+  navLastIdx = 0; navSpokenKey = "";
+  drawRoute(agg.coords, agg.maneuvers);
+  $("stat-distance").innerHTML = agg.distanceKm.toLocaleString("it-IT", { maximumFractionDigits: 0 }) + " <small>km</small>";
+  $("stat-time").textContent = fmtTime(agg.timeSec);
+  renderTollTable(agg.segments);
+  renderSteps(agg.maneuvers);
+  $("results").classList.add("show");
+  if (panel.dataset.state === "compact") setSheetState("medium");
+  var tollKm = agg.segments.reduce(function (a, s) { return a + s.km; }, 0);
+  var stopsTxt = state.stops.length ? " con " + state.stops.length + (state.stops.length === 1 ? " tappa" : " tappe") : "";
+  setStatus("Percorso trovato" + stopsTxt + ": " + fmtKm(agg.distanceKm) + ", " + fmtTime(agg.timeSec) + " di guida" +
+    (tollKm > 0 ? ", di cui " + fmtKm(tollKm) + " a pedaggio (arancione), gratuito in blu." : ", senza pedaggi."));
+  labelSegmentEnds(agg.segments);
+  renderAlternatives(trip);
+  updateTotalCost();
+  loadWeather();
+  if (from && to) addHistory(from, to, agg);
+  checkLowBridges({ silent: true }); /* silenzioso: avvisa solo se trova limiti bassi */
+  return agg;
+}
+
+/* ---------------- Percorsi alternativi (trip.alternates) ---------------- */
+function renderAlternatives(trip) {
+  var box = $("alternatives");
+  if (!box) return;
+  if (trip && trip.alternates && trip.alternates.length) {
+    var main = Object.assign({}, trip); delete main.alternates;
+    altPool = [main].concat(trip.alternates.map(function (a) { return a.trip || a; }));
+    altCurrentIdx = 0;
+  } else if (!altApplying) {
+    altPool = []; altCurrentIdx = 0;
+  }
+  if (altPool.length < 2) {
+    box.innerHTML = '<div class="empty-note">Nessuna alternativa proposta dal motore di routing per questo viaggio: con altezza 3,2 m e peso 3,5 t spesso esiste un solo percorso sensato.</div>';
+    return;
+  }
+  box.innerHTML = altPool.map(function (t, i) {
+    var agg = t._agg || (t._agg = aggregateTrip(t));
+    var toll = tollCostOf(agg.segments);
+    var name = i === 0 ? "Percorso consigliato" : "Alternativa " + i;
+    return '<button type="button" class="alt-item' + (i === altCurrentIdx ? " current" : "") + '" data-alt="' + i + '">' +
+      '<span class="item-grow"><span class="item-title">' + name + (i === altCurrentIdx ? " · in uso" : "") + "</span>" +
+      '<span class="item-sub" style="display:block">' + fmtKm(agg.distanceKm) + " · " + fmtTime(agg.timeSec) +
+      " di guida · pedaggi stimati " + fmtEur(toll) + "</span></span>" +
+      '<span class="item-dist">' + fmtKm(agg.distanceKm) + "</span></button>";
+  }).join("");
+  box.querySelectorAll("[data-alt]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var i = Number(btn.dataset.alt);
+      if (i === altCurrentIdx || !altPool[i]) return;
+      altCurrentIdx = i; altApplying = true;
+      try { applyTrip(altPool[i], state.from, state.to); }
+      finally { altApplying = false; }
+    });
+  });
+}
+
+/* ---------------- Costo totale carburante + pedaggi ---------------- */
+function updateTotalCost() {
+  var totalEl = $("total-cost"), detailEl = $("total-cost-detail");
+  if (!totalEl || !detailEl) return;
+  var consumption = parseFloat(String($("consumption").value).replace(",", "."));
+  var fuelPrice = parseFloat(String($("fuel-price").value).replace(",", "."));
+  if (isFinite(consumption) && consumption > 0) storeSet("camper-consumption", consumption);
+  if (isFinite(fuelPrice) && fuelPrice >= 0) storeSet("camper-fuel-price", fuelPrice);
+  var r = state.lastRoute;
+  if (!r) {
+    totalEl.textContent = "—";
+    detailEl.textContent = "Calcola un percorso per vedere la stima completa.";
+    return;
+  }
+  if (!isFinite(consumption) || consumption <= 0 || !isFinite(fuelPrice) || fuelPrice < 0) {
+    totalEl.textContent = "—";
+    detailEl.textContent = "Inserisci consumo e prezzo carburante validi per la stima.";
+    return;
+  }
+  var litres = r.distanceKm / 100 * consumption;
+  var fuelCost = litres * fuelPrice;
+  var tollCost = tollCostOf(r.segments);
+  var hasVignette = (r.countries || []).some(function (c) {
+    return CONFIG.tariffePaese[c] && CONFIG.tariffePaese[c].vignetta;
+  });
+  totalEl.textContent = fmtEur(fuelCost + tollCost);
+  detailEl.textContent = "Carburante " + fmtEur(fuelCost) + " (" + fmtKm(r.distanceKm) + " · " +
+    consumption.toLocaleString("it-IT") + " l/100 km · circa " +
+    litres.toLocaleString("it-IT", { maximumFractionDigits: 0 }) + " l a " + fmtEur(fuelPrice) + "/l) + pedaggi stimati " +
+    fmtEur(tollCost) + (hasVignette ? ". Vignette e pedaggi speciali esclusi, vedi avviso sopra." : ".");
+}
+window.updateTotalCost = updateTotalCost;
+
+/* ---------------- POI Overpass: soste / acqua / carburante ---------------- */
+var POI_KINDS = {
+  stay: {
+    title: "Aree sosta e campeggi", pin: "poi-pin", symbol: "⌂",
+    fallbackName: "Area sosta / campeggio senza nome",
+    filters: ['["tourism"="camp_site"]', '["tourism"="caravan_site"]',
+              '["amenity"="parking"]["motorhome"~"yes|designated"]']
+  },
+  water: {
+    title: "Carico/scarico e GPL", pin: "water-pin", symbol: "💧",
+    fallbackName: "Punto acqua senza nome",
+    filters: ['["amenity"="sanitary_dump_station"]', '["amenity"="fuel"]["fuel:lpg"="yes"]', '["amenity"="drinking_water"]', '["man_made"="water_tap"]', '["amenity"="water_point"]']
+  },
+  fuel: {
+    title: "Distributori", pin: "fuel-pin", symbol: "⛽",
+    fallbackName: "Distributore senza nome",
+    filters: ['["amenity"="fuel"]']
+  }
+};
+function poiCenters() {
+  var centers = [];
+  if (state.to) centers.push([state.to.lat, state.to.lon]);
+  if (state.lastRoute && state.lastRoute.coords.length) {
+    var c = state.lastRoute.coords;
+    centers.push(c[Math.floor(c.length / 2)]);
+  }
+  if (!centers.length) { var mc = map.getCenter(); centers.push([mc.lat, mc.lng]); }
+  return centers.filter(function (c, i) {
+    return i === 0 || distM(c[0], c[1], centers[0][0], centers[0][1]) > 3000;
+  });
+}
+function poiDetail(tags, extra) {
+  var parts = [];
+  if (tags.brand || tags.operator) parts.push(escapeHtml(tags.brand || tags.operator));
+  var addr = [tags["addr:street"], tags["addr:housenumber"], tags["addr:city"]].filter(Boolean).join(" ");
+  if (addr) parts.push(escapeHtml(addr));
+  if (tags.opening_hours) parts.push("Orari: " + escapeHtml(tags.opening_hours));
+  if (tags.fee === "yes") parts.push("A pagamento");
+  if (tags.fee === "no") parts.push("Gratuito (da verificare)");
+  if (tags.capacity) parts.push("Posti: " + escapeHtml(tags.capacity));
+  if (extra) parts.push(extra);
+  return parts.join(" · ");
+}
+async function loadPois(kind) {
+  var def = POI_KINDS[kind];
+  if (!def) return;
+  setStatus("Cerco " + def.title.toLowerCase() + " entro 15 km da destinazione e metà percorso…");
+  var centers = poiCenters();
+  var clauses = [];
+  centers.forEach(function (c) {
+    def.filters.forEach(function (f) {
+      clauses.push("nwr" + f + "(around:15000," + c[0].toFixed(5) + "," + c[1].toFixed(5) + ");");
+    });
+  });
+  var query = "[out:json][timeout:25];(" + clauses.join("") + ");out center tags 120;";
+  try {
+    var elements = await overpass(query);
+    var seen = {}, items = [];
+    elements.forEach(function (el) {
+      var key = el.type + "/" + el.id;
+      if (seen[key]) return; seen[key] = true;
+      var ll = elementLatLon(el);
+      if (!ll) return;
+      var tags = el.tags || {};
+      var dCenter = Math.min.apply(null, centers.map(function (c) { return distM(ll[0], ll[1], c[0], c[1]); }));
+      var dDest = state.to ? distM(ll[0], ll[1], state.to.lat, state.to.lon) : dCenter;
+      var name = tags.name || tags.brand || def.fallbackName;
+      items.push({
+        title: name, label: name, lat: ll[0], lon: ll[1], dCenter: dCenter,
+        detailHtml: poiDetail(tags, fmtDistM(dDest) + " dalla destinazione")
+      });
+    });
+    items.sort(function (a, b) { return a.dCenter - b.dCenter; });
+    items = items.slice(0, 30);
+    showPoiMarkers(items, def.pin, def.symbol);
+    renderActionList("poi-results", items, ["show", "go", "stop"],
+      '<div class="empty-note"><b>Nessun risultato</b> entro 15 km da destinazione e metà percorso. I dati OpenStreetMap possono essere incompleti: prova a cercare sul posto o in un paese vicino.</div>',
+      '<div class="empty-note" style="padding-bottom:4px"><b>' + def.title + "</b> · " + items.length +
+      " risultati entro 15 km da destinazione e metà percorso (dati OpenStreetMap, da verificare sul posto).</div>");
+    setStatus(items.length ? def.title + ": " + items.length + " risultati sulla mappa e nell'elenco."
+      : "Nessun risultato per " + def.title.toLowerCase() + " in questa zona.");
+  } catch (err) {
+    setStatus("Ricerca servizi non riuscita (Overpass non risponde). Riprova tra poco.", true);
+  }
+}
+
+/* ---------------- Ponti / sottopassi bassi sul percorso ---------------- */
+function parseMaxHeight(value) {
+  if (!value) return null;
+  var v = String(value).trim().toLowerCase();
+  if (v === "default" || v === "none" || v === "no") return null;
+  var feet = v.match(/(\d+)\s*'\s*(\d+)?/);
+  if (feet) return (Number(feet[1]) * 12 + Number(feet[2] || 0)) * 0.0254;
+  var num = parseFloat(v.replace(",", "."));
+  return isFinite(num) && num > 0 ? num : null;
+}
+async function checkLowBridges(opts) {
+  var silent = !!(opts && opts.silent);
+  var r = state.lastRoute;
+  if (!r || !r.coords || r.coords.length < 2) {
+    if (!silent) setStatus("Calcola prima un percorso, poi controllo i ponti bassi lungo la strada.", true);
+    return [];
+  }
+  if (!silent) setStatus("Controllo i limiti di altezza noti sotto i 3,4 m lungo il percorso…");
+  var lats = r.coords.map(function (c) { return c[0]; });
+  var lons = r.coords.map(function (c) { return c[1]; });
+  var minLat = Math.min.apply(null, lats), maxLat = Math.max.apply(null, lats);
+  var minLon = Math.min.apply(null, lons), maxLon = Math.max.apply(null, lons);
+  var padLat = 0.004, padLon = 0.004 / Math.max(0.3, Math.cos((minLat + maxLat) / 2 * Math.PI / 180));
+  var bbox = (minLat - padLat).toFixed(5) + "," + (minLon - padLon).toFixed(5) + "," +
+             (maxLat + padLat).toFixed(5) + "," + (maxLon + padLon).toFixed(5);
+  var query = "[out:json][timeout:25];(" +
+    'nwr["maxheight"](' + bbox + ");" +
+    'nwr["maxheight:physical"](' + bbox + ");" +
+    ");out geom center tags 800;";
+  try {
+    var elements = await overpass(query);
+    var routeSample = sampledCoords(r.coords, 1000);
+    var seen = {}, items = [];
+    elements.forEach(function (el) {
+      var key = el.type + "/" + el.id;
+      if (seen[key]) return; seen[key] = true;
+      var tags = el.tags || {};
+      var h = parseMaxHeight(tags.maxheight) || parseMaxHeight(tags["maxheight:physical"]);
+      if (h === null || h >= 3.4) return;
+      /* Punti dell'elemento: vertici interpolati per le way, centro per i nodi */
+      var points = [];
+      if (el.geometry && el.geometry.length) {
+        for (var i = 0; i < el.geometry.length; i++) {
+          points.push([el.geometry[i].lat, el.geometry[i].lon]);
+          if (i + 1 < el.geometry.length) {
+            var a = el.geometry[i], b = el.geometry[i + 1];
+            var seg = distM(a.lat, a.lon, b.lat, b.lon), steps = Math.min(20, Math.floor(seg / 120));
+            for (var s = 1; s <= steps; s++) {
+              points.push([a.lat + (b.lat - a.lat) * s / (steps + 1), a.lon + (b.lon - a.lon) * s / (steps + 1)]);
+            }
+          }
+        }
+      } else {
+        var ll = elementLatLon(el);
+        if (ll) points.push(ll);
+      }
+      if (!points.length) return;
+      var best = Infinity, bestPoint = points[0];
+      points.forEach(function (p) {
+        var d = distPointToRouteM(p[0], p[1], routeSample);
+        if (d < best) { best = d; bestPoint = p; }
+      });
+      if (best > 350) return;
+      var hTxt = h.toLocaleString("it-IT", { minimumFractionDigits: 1, maximumFractionDigits: 2 }) + " m";
+      var cls = h < CONFIG.vehicle.heightM ? "bad" : "warn";
+      var name = tags.name || tags.ref || (tags.bridge ? "Ponte" : "Sottopasso / limite di altezza");
+      items.push({
+        title: name, label: name, lat: bestPoint[0], lon: bestPoint[1], dRoute: best,
+        detailHtml: '<span class="' + cls + '">Limite noto ' + hTxt + "</span> · a " + fmtDistM(best) +
+          " dal percorso" + (h < CONFIG.vehicle.heightM
+            ? " · <b>sotto i 3,2 m del camper: il routing dovrebbe averlo evitato, controlla bene</b>"
+            : " · margine ridotto per un camper alto 3,2 m")
+      });
+    });
+    items.sort(function (a, b) { return a.dRoute - b.dRoute; });
+    items = items.slice(0, 40);
+    if (!items.length) {
+      if (!silent) {
+        poiLayer.clearLayers();
+        renderActionList("poi-results", [], ["show"],
+          '<div class="empty-note"><b>Nessun limite di altezza noto sotto i 3,4 m</b> entro 350 m dal percorso. Resta il limite dei dati: dove OpenStreetMap non ha censito il limite, non posso avvisarti. Controlla sempre i cartelli, soprattutto in centri storici e sottopassi ferroviari.</div>');
+        setStatus("Nessun ponte basso noto sul percorso (dati OpenStreetMap, da verificare con i cartelli).");
+      }
+      return items;
+    }
+    showPoiMarkers(items, "bridge-pin", "!");
+    renderActionList("poi-results", items, ["show"], "",
+      '<div class="empty-note" style="padding-bottom:4px"><b>Limiti di altezza sotto i 3,4 m</b> entro 350 m dal percorso: ' +
+      items.length + ". Controlla i cartelli sul posto prima di passare.</div>");
+    setStatus("Attenzione: " + items.length + (items.length === 1 ? " limite di altezza basso noto" : " limiti di altezza bassi noti") +
+      " vicino al percorso. Vedi elenco e marker rossi.", true);
+    return items;
+  } catch (err) {
+    if (!silent) setStatus("Controllo ponti non riuscito (Overpass non risponde). Il percorso resta calcolato con il vincolo 3,2 m.", true);
+    return [];
+  }
+}
+
+/* ---------------- Divieti camper / ZTL (access:motorhome=no) ---------------- */
+async function loadZtl() {
+  setStatus("Cerco divieti ai camper registrati entro 15 km da destinazione e metà percorso…");
+  var centers = poiCenters();
+  var clauses = [];
+  centers.forEach(function (c) {
+    var around = "(around:15000," + c[0].toFixed(5) + "," + c[1].toFixed(5) + ");";
+    clauses.push('nwr["access:motorhome"="no"]' + around);
+    clauses.push('nwr["motorhome"="no"]' + around);
+  });
+  var query = "[out:json][timeout:25];(" + clauses.join("") + ");out center tags 120;";
+  try {
+    var elements = await overpass(query);
+    var seen = {}, items = [];
+    elements.forEach(function (el) {
+      var key = el.type + "/" + el.id;
+      if (seen[key]) return; seen[key] = true;
+      var ll = elementLatLon(el);
+      if (!ll) return;
+      var tags = el.tags || {};
+      var dDest = state.to ? distM(ll[0], ll[1], state.to.lat, state.to.lon) : 0;
+      var name = tags.name || tags.ref || "Strada / area con divieto ai camper";
+      var extra = [];
+      if (tags.maxweight) extra.push("Peso max " + escapeHtml(tags.maxweight) + " t");
+      if (tags.opening_hours) extra.push("Orari: " + escapeHtml(tags.opening_hours));
+      extra.push(fmtDistM(dDest) + " dalla destinazione");
+      items.push({
+        title: name, label: name, lat: ll[0], lon: ll[1], dDest: dDest,
+        detailHtml: '<span class="bad">Divieto ai camper registrato in OpenStreetMap</span> · ' + extra.join(" · ")
+      });
+    });
+    items.sort(function (a, b) { return a.dDest - b.dDest; });
+    items = items.slice(0, 30);
+    showPoiMarkers(items, "bridge-pin", "⛔");
+    renderActionList("poi-results", items, ["show"], "",
+      items.length
+        ? '<div class="empty-note" style="padding-bottom:4px"><b>Divieti ai camper registrati</b> entro 15 km da destinazione e metà percorso: ' + items.length + ". Le ZTL con varchi e fasce orarie possono non essere censite: controlla i cartelli all'ingresso dei centri.</div>"
+        : "");
+    if (!items.length) {
+      renderActionList("poi-results", [], ["show"],
+        '<div class="empty-note"><b>Nessun divieto ai camper registrato</b> in OpenStreetMap entro 15 km da destinazione e metà percorso. Non è una garanzia: molte ZTL e divieti comunali non sono censiti o cambiano per stagione e orari. Controlla sempre i cartelli all\'ingresso dei centri abitati.</div>');
+    }
+    setStatus(items.length ? "Divieti ai camper registrati: " + items.length + " (vedi marker rossi)."
+      : "Nessun divieto ai camper registrato in zona (dati incompleti, controlla i cartelli).");
+  } catch (err) {
+    setStatus("Ricerca divieti non riuscita (Overpass non risponde). Riprova tra poco.", true);
+  }
+}
+
+/* ---------------- Tappe intermedie + tappe notte ---------------- */
+function renderStops() {
+  var box = $("stops-list");
+  if (!box) return;
+  if (!state.stops.length) {
+    box.innerHTML = '<div class="empty-note">Nessuna tappa intermedia: il percorso va diretto alla destinazione.</div>';
+    return;
+  }
+  box.innerHTML = state.stops.map(function (s, i) {
+    return '<div class="saved-item"><div class="item-grow"><div class="item-title">Tappa ' + (i + 1) +
+      " · " + escapeHtml(s.label) + '</div><div class="item-sub">Il percorso passa di qui prima della destinazione</div></div>' +
+      '<div class="item-actions"><button type="button" class="chip-btn small danger" data-remove-stop="' + i + '">Rimuovi</button></div></div>';
+  }).join("");
+  box.querySelectorAll("[data-remove-stop]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      state.stops.splice(Number(btn.dataset.removeStop), 1);
+      renderStops();
+      if (state.from && state.to) calculateRoute();
+    });
+  });
+}
+function addStop(place, recalc) {
+  var dup = state.stops.some(function (s) { return distM(s.lat, s.lon, place.lat, place.lon) < 200; });
+  if (dup) { setStatus("Questa tappa è già nell'elenco."); return; }
+  state.stops.push({ label: place.label, lat: place.lat, lon: place.lon });
+  renderStops();
+  setStatus("Tappa aggiunta: " + place.label + ".");
+  if (recalc && state.from && state.to) calculateRoute();
+}
+async function searchPlaceFirst(query) {
+  var center = map.getCenter();
+  var url = CONFIG.photonUrl + "?q=" + encodeURIComponent(query) +
+    "&limit=1&lat=" + center.lat.toFixed(4) + "&lon=" + center.lng.toFixed(4);
+  var res = await fetch(url);
+  if (!res.ok) throw new Error("Photon HTTP " + res.status);
+  var data = await res.json();
+  var f = data.features && data.features[0];
+  if (!f) return null;
+  var p = f.properties || {};
+  var parts = [p.name || p.street || p.city || query, p.city, p.country].filter(Boolean);
+  return { label: parts.filter(function (v, i) { return parts.indexOf(v) === i; }).join(", "),
+           lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0] };
+}
+async function promptAddStop() {
+  var q = null;
+  try { q = window.prompt("Nome della tappa intermedia (paese, città o indirizzo):"); } catch (e) {}
+  if (!q || !q.trim()) return;
+  setStatus("Cerco la tappa «" + q.trim() + "»…");
+  try {
+    var place = await searchPlaceFirst(q.trim());
+    if (!place) { setStatus("Tappa non trovata: prova con il nome del paese o della città.", true); return; }
+    addStop(place, true);
+  } catch (err) {
+    setStatus("Ricerca tappa non riuscita: controlla la connessione e riprova.", true);
+  }
+}
+async function loadNightStops() {
+  var r = state.lastRoute, cum = lastCumKm();
+  if (!r || !cum) { setStatus("Calcola prima un percorso, poi suggerisco le tappe notte.", true); return; }
+  var targets = [];
+  for (var km = 350; km < r.distanceKm - 50; km += 350) targets.push(km);
+  if (!targets.length) {
+    renderActionList("night-results", [], ["show"],
+      '<div class="empty-note"><b>Viaggio sotto i 350 km:</b> in teoria nessuna tappa notte obbligata. Se parti tardi o sei stanco, usa «Aree sosta e campeggi» lungo il percorso e fermati prima.</div>');
+    setStatus("Percorso sotto i 350 km: nessuna tappa notte suggerita.");
+    return;
+  }
+  setStatus("Cerco soste per la notte ogni circa 350 km…");
+  var def = POI_KINDS.stay, clauses = [], points = [];
+  targets.forEach(function (targetKm) {
+    var idx = cum.findIndex(function (v) { return v >= targetKm; });
+    if (idx < 0) idx = cum.length - 1;
+    var p = r.coords[idx];
+    points.push({ km: targetKm, lat: p[0], lon: p[1] });
+    def.filters.forEach(function (f) {
+      clauses.push("nwr" + f + "(around:15000," + p[0].toFixed(5) + "," + p[1].toFixed(5) + ");");
+    });
+  });
+  try {
+    var elements = await overpass("[out:json][timeout:25];(" + clauses.join("") + ");out center tags 160;");
+    var items = [];
+    points.forEach(function (pt) {
+      var near = [];
+      elements.forEach(function (el) {
+        var ll = elementLatLon(el);
+        if (!ll) return;
+        var d = distM(ll[0], ll[1], pt.lat, pt.lon);
+        if (d <= 15000) near.push({ el: el, ll: ll, d: d });
+      });
+      near.sort(function (a, b) { return a.d - b.d; });
+      var seen = {};
+      near.slice(0, 8).forEach(function (n) {
+        var key = n.el.type + "/" + n.el.id;
+        if (seen[key] || items.length >= 24) return;
+        seen[key] = true;
+        var tags = n.el.tags || {};
+        var name = tags.name || def.fallbackName;
+        items.push({
+          title: "Notte a circa " + pt.km + " km · " + name, label: name,
+          lat: n.ll[0], lon: n.ll[1],
+          detailHtml: poiDetail(tags, fmtDistM(n.d) + " dal punto consigliato dei " + pt.km + " km")
+        });
+      });
+      if (!near.length) {
+        items.push({
+          title: "Notte a circa " + pt.km + " km · nessuna sosta registrata", label: "Punto tappa notte",
+          lat: pt.lat, lon: pt.lon,
+          detailHtml: "Nessuna area sosta o campeggio in OpenStreetMap entro 15 km da questo punto del percorso: valuta di fermarti prima o dopo, verificando le regole locali."
+        });
+      }
+    });
+    showPoiMarkers(items, def.pin, def.symbol);
+    renderActionList("night-results", items, ["show", "go", "stop"],
+      '<div class="empty-note">Nessuna sosta notte trovata lungo il percorso.</div>',
+      '<div class="empty-note" style="padding-bottom:4px"><b>Tappe notte suggerite</b> ogni circa 350 km. Aggiungile come tappa per includerle nel percorso, e verifica apertura e regole sul posto.</div>');
+    setStatus("Tappe notte suggerite ogni circa 350 km: " + items.length + " proposte.");
+  } catch (err) {
+    setStatus("Ricerca tappe notte non riuscita (Overpass non risponde). Riprova tra poco.", true);
+  }
+}
+
+/* ---------------- Meteo destinazione (Open-Meteo) ---------------- */
+var WMO_IT = {
+  0: "Sereno", 1: "Quasi sereno", 2: "Parzialmente nuvoloso", 3: "Coperto",
+  45: "Nebbia", 48: "Nebbia con brina", 51: "Pioviggine leggera", 53: "Pioviggine", 55: "Pioviggine intensa",
+  56: "Pioviggine gelata", 57: "Pioviggine gelata intensa", 61: "Pioggia leggera", 63: "Pioggia", 65: "Pioggia forte",
+  66: "Pioggia gelata", 67: "Pioggia gelata forte", 71: "Neve leggera", 73: "Neve", 75: "Neve forte",
+  77: "Granuli di neve", 80: "Rovesci leggeri", 81: "Rovesci", 82: "Rovesci forti",
+  85: "Rovesci di neve", 86: "Rovesci di neve forti", 95: "Temporale",
+  96: "Temporale con grandine", 99: "Temporale con grandine forte"
+};
+async function loadWeatherOne(place, box) {
+  if (!box || !place) return;
+  var url = "https://api.open-meteo.com/v1/forecast?latitude=" + place.lat.toFixed(4) +
+    "&longitude=" + place.lon.toFixed(4) +
+    "&current=temperature_2m,weather_code,wind_speed_10m" +
+    "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max" +
+    "&forecast_days=3&timezone=auto";
+  try {
+    var res = await fetch(url);
+    if (!res.ok) throw new Error("Open-Meteo HTTP " + res.status);
+    var data = await res.json();
+    var cur = data.current || {}, daily = data.daily || {};
+    var days = (daily.time || []).map(function (day, i) {
+      var name = new Date(day + "T12:00:00").toLocaleDateString("it-IT", { weekday: "short", day: "numeric", month: "short" });
+      var rain = daily.precipitation_probability_max && daily.precipitation_probability_max[i] != null
+        ? " · pioggia " + daily.precipitation_probability_max[i] + "%" : "";
+      return '<div class="weather-day"><span class="wd-name">' + escapeHtml(name) + "</span>" +
+        '<span class="wd-vals">' + escapeHtml(WMO_IT[daily.weather_code[i]] || "Variabile") + " · " +
+        Math.round(daily.temperature_2m_min[i]) + "° / " + Math.round(daily.temperature_2m_max[i]) + "°" + rain + "</span></div>";
+    }).join("");
+    box.innerHTML = '<div class="grow"><div class="weather-now">' + escapeHtml(place.label) + ": " +
+      Math.round(cur.temperature_2m) + "° · " + escapeHtml(WMO_IT[cur.weather_code] || "Variabile") + "</div>" +
+      '<div class="sub">Vento ' + Math.round(cur.wind_speed_10m || 0) +
+      " km/h · previsione Open-Meteo, può cambiare: ricontrolla prima di partire, specie in montagna.</div>" +
+      '<div class="weather-days">' + days + "</div></div>";
+  } catch (err) {
+    box.innerHTML = '<div class="grow"><div class="sub">Meteo non disponibile ora per ' +
+      escapeHtml(place.label) + " (servizio Open-Meteo non raggiungibile). Il percorso resta valido.</div></div>";
+  }
+}
+
+/* ---------------- Luoghi salvati + cronologia (localStorage) ---------------- */
+
+async function loadWeather(){
+ var box=$("weather");if(!box)return;
+ box.innerHTML='<div class="grow" id="weather-from"></div><div class="grow" id="weather-to"></div>';
+ if(state.from)await loadWeatherOne(state.from,$("weather-from"));
+ if(state.to)await loadWeatherOne(state.to,$("weather-to"));
+}
+function renderSaved() {
+  var box = $("saved-places");
+  if (!box) return;
+  var saved = storeGet("camper-saved-places", []);
+  if (!saved.length) {
+    box.innerHTML = '<div class="empty-note">Nessun luogo salvato. Imposta una destinazione e tocca «Salva destinazione»: resta salvata solo su questo dispositivo.</div>';
+    return;
+  }
+  box.innerHTML = saved.map(function (p, i) {
+    return '<div class="saved-item"><div class="item-grow"><div class="item-title">' + escapeHtml(p.label) +
+      '</div><div class="item-sub">Luogo salvato su questo dispositivo</div></div>' +
+      '<div class="item-actions"><button type="button" class="chip-btn small" data-saved-go="' + i + '">Vai qui</button>' +
+      '<button type="button" class="chip-btn small danger" data-saved-del="' + i + '">Elimina</button></div></div>';
+  }).join("");
+  box.querySelectorAll("[data-saved-go]").forEach(function (btn) {
+    btn.addEventListener("click", function () { goPlace(saved[Number(btn.dataset.savedGo)]); });
+  });
+  box.querySelectorAll("[data-saved-del]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      saved.splice(Number(btn.dataset.savedDel), 1);
+      storeSet("camper-saved-places", saved);
+      renderSaved();
+    });
+  });
+}
+function saveCurrentPlace() {
+  if (!state.to) { setStatus("Imposta prima una destinazione, poi salvala.", true); return; }
+  var saved = storeGet("camper-saved-places", []);
+  var dup = saved.some(function (p) { return distM(p.lat, p.lon, state.to.lat, state.to.lon) < 200; });
+  if (dup) { setStatus("Questa destinazione è già tra i luoghi salvati."); return; }
+  saved.unshift({ label: state.to.label, lat: state.to.lat, lon: state.to.lon });
+  storeSet("camper-saved-places", saved.slice(0, 30));
+  renderSaved();
+  setStatus("Destinazione salvata: " + state.to.label + ".");
+}
+function renderHistory() {
+  var box = $("history-list");
+  if (!box) return;
+  var history = storeGet("camper-history", []);
+  if (!history.length) {
+    box.innerHTML = '<div class="empty-note">I percorsi calcolati compaiono qui, salvati solo su questo dispositivo. Tocca un viaggio per ricaricarlo.</div>';
+    return;
+  }
+  box.innerHTML = history.map(function (h, i) {
+    var when = new Date(h.ts).toLocaleDateString("it-IT", { day: "numeric", month: "short" });
+    var stopsTxt = h.stops && h.stops.length ? " · " + h.stops.length + (h.stops.length === 1 ? " tappa" : " tappe") : "";
+    return '<div class="saved-item"><div class="item-grow"><div class="item-title">' +
+      escapeHtml(h.from.label) + " → " + escapeHtml(h.to.label) + '</div><div class="item-sub">' +
+      when + " · " + fmtKm(h.distanceKm || 0) + " · " + fmtTime(h.timeSec || 0) + stopsTxt + "</div></div>" +
+      '<div class="item-actions"><button type="button" class="chip-btn small" data-history-go="' + i + '">Ricarica</button>' +
+      '<button type="button" class="chip-btn small danger" data-history-del="' + i + '">Elimina</button></div></div>';
+  }).join("");
+  box.querySelectorAll("[data-history-go]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var h = history[Number(btn.dataset.historyGo)];
+      if (!h) return;
+      state.from = h.from; state.to = h.to; state.stops = (h.stops || []).slice();
+      fromInput.value = h.from.label; toInput.value = h.to.label;
+      syncMarkers(); renderStops();
+      calculateRoute();
+    });
+  });
+  box.querySelectorAll("[data-history-del]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      history.splice(Number(btn.dataset.historyDel), 1);
+      storeSet("camper-history", history);
+      renderHistory();
+    });
+  });
+}
+function addHistory(from, to, agg) {
+  var history = storeGet("camper-history", []);
+  var key = from.label + "|" + to.label + "|" + state.stops.map(function (s) { return s.label; }).join("|");
+  history = history.filter(function (h) { return h.key !== key; });
+  history.unshift({
+    key: key, from: from, to: to, stops: state.stops.slice(),
+    distanceKm: agg.distanceKm, timeSec: agg.timeSec, ts: Date.now()
+  });
+  storeSet("camper-history", history.slice(0, 20));
+  renderHistory();
+}
+
+/* ---------------- Condivisione link + lettura query iniziale ---------------- */
+function formatPlaceParam(p) {
+  return p.lat.toFixed(5) + "," + p.lon.toFixed(5) + "," + encodeURIComponent(p.label || "");
+}
+function parsePlaceParam(value) {
+  if (!value) return null;
+  var first = value.indexOf(","), second = value.indexOf(",", first + 1);
+  if (first < 0 || second < 0) return null;
+  var lat = parseFloat(value.slice(0, first)), lon = parseFloat(value.slice(first + 1, second));
+  if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
+  var label = value.slice(second + 1);
+  try { label = decodeURIComponent(label); } catch (e) {}
+  return { label: label || "Punto sulla mappa (" + lat.toFixed(4) + ", " + lon.toFixed(4) + ")", lat: lat, lon: lon };
+}
+async function shareRoute() {
+  if (!state.from || !state.to) { setStatus("Imposta partenza e destinazione prima di condividere.", true); return; }
+  var url = location.origin + location.pathname +
+    "?from=" + formatPlaceParam(state.from) + "&to=" + formatPlaceParam(state.to) +
+    (state.stops.length ? "&stops=" + state.stops.map(formatPlaceParam).join(";") : "");
+  var title = "Percorso camper: " + state.from.label + " → " + state.to.label;
+  if (navigator.share) {
+    try { await navigator.share({ title: title, text: title, url: url }); return; }
+    catch (err) { if (err && err.name === "AbortError") return; }
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+    setStatus("Link del percorso copiato: incollalo dove vuoi. Contiene partenza, destinazione e tappe.");
+  } catch (err) {
+    try { window.prompt("Copia il link del percorso:", url); } catch (e) {}
+  }
+}
+function readShareQuery() {
+  var params;
+  try { params = new URLSearchParams(location.search); } catch (e) { return false; }
+  var from = parsePlaceParam(params.get("from"));
+  var to = parsePlaceParam(params.get("to"));
+  if (!from && !to) return false;
+  if (from) { state.from = from; fromInput.value = from.label; }
+  if (to) { state.to = to; toInput.value = to.label; }
+  var stops = params.get("stops");
+  if (stops) {
+    state.stops = stops.split(";").map(parsePlaceParam).filter(Boolean);
+  }
+  syncMarkers();
+  return true;
+}
+
+/* ---------------- Offline: tile Esri visibili (cache camper-tiles-v5) ---------------- */
+function lonToTileX(lon, z) { return Math.floor((lon + 180) / 360 * Math.pow(2, z)); }
+function latToTileY(lat, z) {
+  var rad = lat * Math.PI / 180;
+  return Math.floor((1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2 * Math.pow(2, z));
+}
+async function saveOfflineTiles() {
+  if (!("caches" in window)) {
+    setStatus("Cache offline non disponibile in questo browser: la mappa offline non è salvabile qui.", true);
+    return;
+  }
+  var bounds = map.getBounds();
+  var zooms = [map.getZoom(), Math.min(18, map.getZoom() + 1)];
+  var urls = [], seen = {};
+  zooms.forEach(function (z) {
+    var x1 = lonToTileX(bounds.getWest(), z), x2 = lonToTileX(bounds.getEast(), z);
+    var y1 = latToTileY(bounds.getNorth(), z), y2 = latToTileY(bounds.getSouth(), z);
+    for (var x = x1; x <= x2; x++) {
+      for (var y = y1; y <= y2; y++) {
+        var url = "https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/" + z + "/" + y + "/" + x;
+        if (!seen[url] && urls.length < 220) { seen[url] = true; urls.push(url); }
+      }
+    }
+  });
+  var btn = $("save-offline");
+  if (btn) btn.disabled = true;
+  try {
+    var cache = await caches.open("camper-tiles-v5");
+    var done = 0, failed = 0;
+    for (var i = 0; i < urls.length; i += 12) {
+      var batch = urls.slice(i, i + 12);
+      await Promise.all(batch.map(async function (url) {
+        try {
+          if (await cache.match(url)) { done++; return; }
+          var res = await fetch(url, { mode: "cors" }).catch(function () { return null; });
+          if (!res || !res.ok) res = await fetch(url, { mode: "no-cors" });
+          await cache.put(url, res);
+          done++;
+        } catch (err) { failed++; }
+      }));
+      setStatus("Salvataggio mappa offline: " + Math.min(i + 12, urls.length) + " / " + urls.length + " tile…");
+    }
+    setStatus("Mappa offline salvata: " + done + " tile Esri dell'area visibile (zoom " + zooms[0] + "–" + zooms[1] + ")" +
+      (failed ? ", " + failed + " non riuscite" : "") +
+      ". Copre solo questa zona e questi zoom: routing, ricerca e meteo restano online.");
+  } catch (err) {
+    setStatus("Salvataggio offline non riuscito: spazio o permessi del browser insufficienti.", true);
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+/* ---------------- Checklist partenza (8 voci, salvata) ---------------- */
+var CHECKLIST_ITEMS = [
+  ["acqua", "Acqua pulita carica, rubinetti e pompa provati"],
+  ["scarichi", "Acque grigie e cassetta WC svuotate"],
+  ["gas", "Bombola gas aperta/chiusa secondo regola e livello controllato"],
+  ["elettrico", "Cavo colonnina, adattatori e batteria servizi controllati"],
+  ["livellamento", "Cunei, livella e piedini riposti e fissati"],
+  ["gomme", "Pneumatici: pressione, usura e ruota di scorta"],
+  ["documenti", "Documenti, assicurazione, revisione e vignetta a bordo"],
+  ["interno", "Frigo in modalità viaggio, finestre e oblò chiusi, oggetti fissati"]
+];
+function renderChecklist() {
+  var box = $("checklist");
+  if (!box) return;
+  var saved = storeGet("camper-checklist", {});
+  box.innerHTML = CHECKLIST_ITEMS.map(function (item) {
+    var checked = !!saved[item[0]];
+    return '<label class="check-row' + (checked ? " done" : "") + '">' +
+      '<input type="checkbox" data-check="' + item[0] + '"' + (checked ? " checked" : "") + ">" +
+      '<span class="check-label">' + escapeHtml(item[1]) + "</span></label>";
+  }).join("");
+  box.querySelectorAll("[data-check]").forEach(function (input) {
+    input.addEventListener("change", function () {
+      var current = storeGet("camper-checklist", {});
+      current[input.dataset.check] = input.checked;
+      storeSet("camper-checklist", current);
+      input.closest(".check-row").classList.toggle("done", input.checked);
+    });
+  });
+}
+
+/* ---------------- Scadenze documenti (avviso 30 giorni) ---------------- */
+var DOC_LABELS = { revisione: "Revisione", assicurazione: "Assicurazione", vignetta: "Vignetta autostradale" };
+function renderDocStatus(doc, value) {
+  var el = document.querySelector('.doc-status[data-doc="' + doc + '"]');
+  if (!el) return;
+  el.className = "doc-status";
+  if (!value) { el.textContent = "Data non inserita"; return; }
+  var today = new Date(); today.setHours(0, 0, 0, 0);
+  var expiry = new Date(value + "T00:00:00");
+  var days = Math.round((expiry - today) / 86400000);
+  var dateTxt = expiry.toLocaleDateString("it-IT", { day: "numeric", month: "long", year: "numeric" });
+  if (days < 0) {
+    el.classList.add("bad");
+    el.textContent = "Scaduta il " + dateTxt + " (" + Math.abs(days) + " giorni fa): rinnova prima di partire";
+  } else if (days === 0) {
+    el.classList.add("bad");
+    el.textContent = "Scade oggi, " + dateTxt;
+  } else if (days <= 30) {
+    el.classList.add("warn");
+    el.textContent = "Scade tra " + days + (days === 1 ? " giorno" : " giorni") + " (" + dateTxt + "): prenota il rinnovo";
+  } else {
+    el.classList.add("ok");
+    el.textContent = "Valida fino al " + dateTxt + " (" + days + " giorni)";
+  }
+}
+function initDocs() {
+  var saved = storeGet("camper-docs", {});
+  document.querySelectorAll(".doc-date[data-doc]").forEach(function (input) {
+    var doc = input.dataset.doc;
+    if (saved[doc]) input.value = saved[doc];
+    renderDocStatus(doc, input.value);
+    input.addEventListener("change", function () {
+      var current = storeGet("camper-docs", {});
+      if (input.value) current[doc] = input.value; else delete current[doc];
+      storeSet("camper-docs", current);
+      renderDocStatus(doc, input.value);
+      setStatus(input.value
+        ? DOC_LABELS[doc] + ": scadenza salvata su questo dispositivo."
+        : DOC_LABELS[doc] + ": data rimossa.");
+    });
+  });
+}
+
+/* ---------------- Navigazione GPS + voce + anteprima ---------------- */
+var navWatchId = null, navPreviewTimer = null, navWakeLock = null;
+var navActive = null; /* null | "gps" | "preview" */
+var navLastIdx = 0, navSpokenKey = "", navLastRecalc = 0;
+function speakIt(text) {
+  if (!("speechSynthesis" in window)) return;
+  try {
+    window.speechSynthesis.cancel();
+    var utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "it-IT";
+    var voice = window.speechSynthesis.getVoices().find(function (v) { return /^it/i.test(v.lang); });
+    if (voice) utterance.voice = voice;
+    window.speechSynthesis.speak(utterance);
+  } catch (e) {}
+}
+function showNavPanel(instruction, meta) {
+  var panelEl = $("nav-panel");
+  if (!panelEl) return;
+  $("nav-instruction").textContent = instruction;
+  $("nav-meta").textContent = meta;
+  panelEl.classList.add("show");
+}
+async function requestWakeLock() {
+  try {
+    if ("wakeLock" in navigator) navWakeLock = await navigator.wakeLock.request("screen");
+  } catch (e) { navWakeLock = null; }
+}
+function releaseWakeLock() {
+  if (navWakeLock) { navWakeLock.release().catch(function () {}); navWakeLock = null; }
+}
+document.addEventListener("visibilitychange", function () {
+  if (document.visibilityState === "visible" && navActive === "gps" && !navWakeLock) requestWakeLock();
+});
+function nearestRouteIdx(lat, lon) {
+  var r = state.lastRoute;
+  if (!r || !r.coords.length) return { idx: 0, dist: Infinity };
+  var kx = Math.cos(lat * Math.PI / 180);
+  function score(i) {
+    var dy = r.coords[i][0] - lat, dx = (r.coords[i][1] - lon) * kx;
+    return dx * dx + dy * dy;
+  }
+  var from = Math.max(0, navLastIdx - 30);
+  var to = Math.min(r.coords.length - 1, navLastIdx + 600);
+  var best = from, bestScore = Infinity;
+  for (var i = from; i <= to; i++) {
+    var s = score(i);
+    if (s < bestScore) { bestScore = s; best = i; }
+  }
+  if (distM(lat, lon, r.coords[best][0], r.coords[best][1]) > 400) {
+    for (var j = 0; j < r.coords.length; j++) {
+      var s2 = score(j);
+      if (s2 < bestScore) { bestScore = s2; best = j; }
+    }
+  }
+  return { idx: best, dist: distPointToRouteM(lat, lon, sampledCoords(r.coords, 1500)) };
+}
+function updateNavPosition(lat, lon, accuracy) {
+  var r = state.lastRoute, cum = lastCumKm();
+  if (!r || !cum) return;
+  var near = nearestRouteIdx(lat, lon);
+  navLastIdx = near.idx;
+  var dest = r.coords[r.coords.length - 1];
+  if (distM(lat, lon, dest[0], dest[1]) < 60) {
+    speakIt("Sei arrivato a destinazione.");
+    stopNav();
+    setStatus("Arrivato a destinazione. Buona sosta!");
+    return;
+  }
+  if (near.dist > 80 && Date.now() - navLastRecalc > 20000) {
+    navLastRecalc = Date.now();
+    showNavPanel("Fuori percorso: ricalcolo…", "Sei a " + fmtDistM(near.dist) + " dal percorso. Nuovo percorso dalla tua posizione, tappe mantenute.");
+    speakIt("Fuori percorso. Ricalcolo.");
+    state.from = { label: "La mia posizione", lat: lat, lon: lon };
+    fromInput.value = "La mia posizione";
+    navLastIdx = 0; navSpokenKey = "";
+    calculateRoute();
+    return;
+  }
+  var maneuver = null, maneuverIdx = -1;
+  for (var i = 0; i < r.maneuvers.length; i++) {
+    if (r.maneuvers[i].end_shape_index > near.idx && r.maneuvers[i].instruction) {
+      maneuver = r.maneuvers[i]; maneuverIdx = i; break;
+    }
+  }
+  var remainingKm = Math.max(0, cum[cum.length - 1] - cum[near.idx]);
+  var remainingSec = r.distanceKm > 0 ? r.timeSec * remainingKm / r.distanceKm : 0;
+  var meta = "Restano " + fmtKm(remainingKm) + " · circa " + fmtTime(remainingSec) +
+    (accuracy ? " · GPS ±" + Math.round(accuracy) + " m" : "");
+  if (!maneuver) {
+    showNavPanel("Continua verso la destinazione", meta);
+    return;
+  }
+  var toManeuverM = Math.max(0, (cum[Math.min(maneuver.end_shape_index, cum.length - 1)] - cum[near.idx]) * 1000);
+  showNavPanel(maneuver.instruction, "Tra " + fmtDistM(toManeuverM) + " · " + meta);
+  var threshold = toManeuverM < 120 ? "now" : (toManeuverM < 400 ? "soon" : "");
+  if (threshold) {
+    var key = maneuverIdx + ":" + threshold;
+    if (key !== navSpokenKey) {
+      navSpokenKey = key;
+      speakIt(threshold === "now" ? maneuver.instruction
+        : "Tra " + Math.round(toManeuverM / 50) * 50 + " metri: " + maneuver.instruction);
+    }
+  }
+}
+function startNav() {
+  if (!state.lastRoute) { setStatus("Calcola prima un percorso, poi avvia la navigazione GPS.", true); return; }
+  if (!navigator.geolocation) { setStatus("Geolocalizzazione non disponibile su questo dispositivo.", true); return; }
+  stopNav();
+  navActive = "gps";
+  navLastIdx = 0; navSpokenKey = ""; navLastRecalc = 0;
+  showNavPanel("Cerco la posizione GPS…", "Indicazioni vocali in italiano attive. Schermo tenuto acceso se il browser lo consente.");
+  speakIt("Navigazione avviata.");
+  requestWakeLock();
+  if (panel.dataset.state !== "compact") setSheetState("compact");
+  navWatchId = navigator.geolocation.watchPosition(
+    function (pos) {
+      var ll = [pos.coords.latitude, pos.coords.longitude];
+      if (!gpsMarker) {
+        gpsMarker = L.marker(ll, {
+          icon: L.divIcon({ className: "", iconSize: [20, 20], iconAnchor: [10, 10], html: '<div class="gps-dot"></div>' })
+        }).addTo(map).bindTooltip("La mia posizione");
+      } else gpsMarker.setLatLng(ll);
+      map.panTo(ll);
+      if (map.getZoom() < 15) map.setZoom(15);
+      updateNavPosition(ll[0], ll[1], pos.coords.accuracy);
+    },
+    function () {
+      showNavPanel("Posizione GPS non disponibile", "Controlla i permessi di geolocalizzazione del browser, poi riavvia la navigazione.");
+      setStatus("Posizione non disponibile: controlla i permessi del browser.", true);
+    },
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 2000 }
+  );
+}
+function previewNav() {
+  if (navActive === "preview") { stopNav(); setStatus("Anteprima indicazioni fermata."); return; }
+  var r = state.lastRoute;
+  if (!r) { setStatus("Calcola prima un percorso, poi guarda l'anteprima delle indicazioni.", true); return; }
+  stopNav();
+  navActive = "preview";
+  var steps = r.maneuvers.filter(function (m) { return m.instruction && ((m.length || 0) > 0.01 || m.type === 4 || m.type === 5); });
+  if (!steps.length) { navActive = null; setStatus("Nessuna indicazione da mostrare in anteprima.", true); return; }
+  var i = 0;
+  function showStep() {
+    if (i >= steps.length) {
+      stopNav();
+      setStatus("Anteprima finita: " + steps.length + " indicazioni. Tocca «Avvia navigazione GPS» per partire.");
+      return;
+    }
+    var m = steps[i];
+    var coord = r.coords[Math.min(m.begin_shape_index, r.coords.length - 1)];
+    if (coord) map.panTo(coord);
+    showNavPanel(m.instruction,
+      "Anteprima " + (i + 1) + " di " + steps.length + " · tratto " + fmtKm(m.length || 0) +
+      " · totale " + fmtKm(r.distanceKm) + ", " + fmtTime(r.timeSec));
+    i++;
+  }
+  showStep();
+  navPreviewTimer = setInterval(showStep, 2800);
+}
+function stopNav() {
+  if (navWatchId !== null && navigator.geolocation) navigator.geolocation.clearWatch(navWatchId);
+  navWatchId = null;
+  if (navPreviewTimer) clearInterval(navPreviewTimer);
+  navPreviewTimer = null;
+  navActive = null;
+  releaseWakeLock();
+  if ("speechSynthesis" in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+  var panelEl = $("nav-panel");
+  if (panelEl) panelEl.classList.remove("show");
+}
+
+/* ---------------- Collegamenti UI + inizializzazione ---------------- */
+document.querySelectorAll("[data-poi]").forEach(function (btn) {
+  btn.addEventListener("click", function () {
+    setActiveChip(btn);
+    loadPois(btn.dataset.poi);
+  });
+});
+onId("bridges-btn", "click", function () { setActiveChip($("bridges-btn")); checkLowBridges({ silent: false }); });
+onId("ztl-btn", "click", function () { setActiveChip($("ztl-btn")); loadZtl(); });
+onId("add-stop", "click", promptAddStop);
+onId("night-stops", "click", loadNightStops);
+onId("consumption", "input", updateTotalCost);
+onId("fuel-price", "input", updateTotalCost);
+onId("tariff-input", "input", updateTotalCost); /* dopo il listener esistente: aggiorna anche il totale */
+onId("save-place", "click", saveCurrentPlace);
+onId("share-route", "click", shareRoute);
+onId("save-offline", "click", saveOfflineTiles);
+onId("check-reset", "click", function () {
+  storeSet("camper-checklist", {});
+  renderChecklist();
+  setStatus("Checklist azzerata: pronta per la prossima partenza.");
+});
+onId("nav-start", "click", startNav);
+onId("nav-preview", "click", previewNav);
+onId("nav-stop", "click", function () { stopNav(); setStatus("Navigazione fermata."); });
+onId("nav-stop2", "click", function () { stopNav(); setStatus("Navigazione fermata."); });
+
+(function initUpgrade() {
+  var savedConsumption = storeGet("camper-consumption", null);
+  var savedFuelPrice = storeGet("camper-fuel-price", null);
+  if (savedConsumption && $("consumption")) $("consumption").value = savedConsumption;
+  if (savedFuelPrice && $("fuel-price")) $("fuel-price").value = savedFuelPrice;
+  var fromSharedLink = readShareQuery();
+  renderStops();
+  renderSaved();
+  renderHistory();
+  renderChecklist();
+  initDocs();
+  updateTotalCost();
+  if (fromSharedLink && document.readyState === "complete") calculateRoute();
+  /* Se la pagina sta ancora caricando, il window load esistente
+     calcola già il percorso con partenza/destinazione/tappe del link. */
+})();
+
+window.aggregateTrip = aggregateTrip;
+window.applyTrip = applyTrip;
+window.renderAlternatives = renderAlternatives;
+window.loadPois = loadPois;
+window.checkLowBridges = checkLowBridges;
+window.renderStops = renderStops;
+window.renderSaved = renderSaved;
+window.addHistory = addHistory;
+window.stopNav = stopNav;
 
 /* PWA: registra il service worker quando servita via https (GitHub Pages) */
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {

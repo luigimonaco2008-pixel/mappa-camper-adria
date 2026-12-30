@@ -1,7 +1,7 @@
 // Mappa Camper — service worker
 // Cache della shell per installazione PWA; le API di routing/ricerca
 // e le tile mappa restano sempre da rete (dati aggiornati).
-const CACHE = "mappa-camper-shell-v2";
+const CACHE = "mappa-camper-shell-v3";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (event) => {

@@ -727,6 +727,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
     scrollbar-width:thin;scrollbar-color:var(--line) transparent;
   }
   .leaflet-container{font:inherit;background:#0e141c}
+  /* Fallback OSM standard reso scuro via filtro (solo se Esri non risponde) */
+  .tile-osm-scura{filter:invert(90%) hue-rotate(180deg) brightness(.92) contrast(.9) saturate(.55)}
   .leaflet-control-attribution{background:rgba(11,15,20,.75)!important;color:#8fa5b8!important;font-size:10px}
   .leaflet-control-attribution a{color:#b7cbdd!important}
   .leaflet-bar a{background:#16202c;color:var(--text);border-color:var(--line)}
@@ -1091,7 +1093,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     </div>
 
     <p class="fineprint">
-      Servizi gratuiti senza chiavi: mappa Leaflet con dati © OpenStreetMap contributors (tile scure © CARTO),
+      Servizi gratuiti senza chiavi: mappa Leaflet con tile scure Esri (dati © OpenStreetMap contributors),
       ricerca luoghi <a href="https://photon.komoot.io" target="_blank" rel="noopener">Photon</a>,
       routing <a href="https://valhalla1.openstreetmap.de" target="_blank" rel="noopener">Valhalla</a> profilo <code>truck</code>.
       Trascina i marker A/B sulla mappa per spostare partenza e destinazione.
@@ -1110,7 +1112,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
    MAPPA CAMPER ADRIA — Fiat Adria Mobil Adriatik 576 DK
    ---------------------------------------------------------------------
    Pagina singola esportabile (pronta da pacchettizzare come PWA):
-   - Mappa: Leaflet + dati OpenStreetMap (tile scure CARTO)
+   - Mappa: Leaflet + tile scure Esri World Dark Gray (fallback OSM)
    - Ricerca luoghi con suggerimenti: Photon (gratis, senza chiave)
    - Routing con vincoli dimensionali: Valhalla pubblico, profilo
      "truck" con altezza/peso/lunghezza/larghezza del camper
@@ -1187,10 +1189,28 @@ const escapeHtml = (s) => String(s ?? "").replace(/[&<>"']/g, (c) =>
 /* ---------------- Mappa Leaflet (dati OSM, tile scure) ---------------- */
 const map = L.map("map", { zoomControl: true, attributionControl: false }).setView([45.6, 10.3], 9);
 L.control.attribution({ position: "topright", prefix: false }).addTo(map);
-L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
-  maxZoom: 19,
-  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>'
+/* Tile scure Esri (gratis, senza chiave): base + etichette di riferimento.
+   CARTO basemaps richiede ora una API key ("API KEY REQUIRED"), quindi non si usa.
+   Se Esri non risponde, fallback automatico a OSM standard con filtro CSS scuro. */
+const esriAttr = 'Tiles &copy; Esri &mdash; Esri, DeLorme, NAVTEQ, &copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors';
+const baseEsri = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}", {
+  maxZoom: 16, attribution: esriAttr
 }).addTo(map);
+const labelsEsri = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}", {
+  maxZoom: 16, pane: "shadowPane" /* sopra la base, sotto percorso e marker */
+}).addTo(map);
+let erroriTileEsri = 0, fallbackOsmAttivo = false;
+function attivaFallbackOsm() {
+  if (fallbackOsmAttivo) return;
+  fallbackOsmAttivo = true;
+  map.removeLayer(baseEsri);
+  map.removeLayer(labelsEsri);
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19, className: "tile-osm-scura",
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors'
+  }).addTo(map);
+}
+baseEsri.on("tileerror", () => { if (++erroriTileEsri >= 6) attivaFallbackOsm(); });
 
 function makePin(letter, cls) {
   return L.divIcon({

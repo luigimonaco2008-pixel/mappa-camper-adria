@@ -678,6 +678,71 @@ svg.leaflet-image-layer.leaflet-interactive path {
 		}
 	}
 
+
+/* ===== Telefono + ricerca centrale + posizione + tappe (v6) ===== */
+:root{--safe-left:env(safe-area-inset-left,0px)}
+html,body{position:fixed;inset:0;width:100%;height:100dvh;overscroll-behavior:none}
+#app{height:100dvh}
+button,input,summary{-webkit-tap-highlight-color:transparent}
+.chip-btn,.chip-btn.small,.swap-btn,.layer-menu button{min-height:44px}
+.icon-btn{width:44px;height:44px;flex:none}
+.leaflet-bar a{width:44px;height:44px;line-height:44px}
+.mini-input input,.date-input,.tariff-input input{min-height:44px;font-size:16px}
+#top-search{position:absolute;z-index:960;top:calc(10px + var(--safe-top));left:50%;transform:translateX(-50%);
+ width:min(640px,calc(100% - 20px - var(--safe-left) - var(--safe-right)));padding:10px;border-radius:26px}
+#top-search .search-card{background:rgba(255,255,255,.78);border-radius:20px;padding:4px 12px;box-shadow:inset 0 0 0 1px rgba(60,60,67,.08)}
+#top-search .field{padding:2px 0}
+#top-search .field-destination input{font-size:19px;font-weight:750;min-height:58px;padding-top:19px}
+#top-search .field-from input,#top-search .field-stop input{font-size:16px;min-height:48px}
+#top-search .field-stop[hidden]{display:none}
+#top-search .suggestions{max-height:min(46dvh,430px);overflow-y:auto;overscroll-behavior:contain}
+#top-search .suggestion{min-height:60px}
+.top-actions{display:flex;gap:8px;margin-top:9px}
+.top-actions button{flex:1;min-height:46px;border:0;border-radius:999px;font-weight:750;font-size:14.5px;padding:8px 10px}
+#add-stop-top{background:var(--blue);color:#fff;box-shadow:0 7px 20px rgba(0,122,255,.28)}
+#top-search .swap-row{display:contents}
+#top-search .swap-btn{justify-content:center;background:rgba(118,118,128,.16);color:var(--blue)}
+#top-stops{display:none;flex-direction:column;gap:6px;margin-top:8px;max-height:132px;overflow-y:auto;overscroll-behavior:contain}
+#top-stops.show{display:flex}
+.top-stop{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.78);border-radius:15px;padding:3px 4px 3px 12px;min-height:50px}
+.top-stop .grow{flex:1;min-width:0;font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top-stop button{width:44px;height:44px;flex:none;border:0;border-radius:50%;background:rgba(118,118,128,.14);color:var(--blue);font-size:18px;font-weight:800}
+.top-stop button:disabled{opacity:.3}
+.top-stop button.remove{color:var(--red)}
+.stop-actions{display:flex;gap:2px;flex:none}
+#location-card{position:absolute;z-index:970;left:50%;transform:translateX(-50%);top:calc(196px + var(--safe-top));
+ width:min(520px,calc(100% - 24px));padding:18px;border-radius:26px;text-align:center}
+#location-card[hidden]{display:none}
+#location-card h2{font-size:20px;margin:2px 0 7px;letter-spacing:-.02em}
+#location-card p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.45}
+.location-actions{display:flex;flex-direction:column;gap:8px;margin-top:15px}
+.location-actions button{min-height:50px;border:0;border-radius:15px;font-size:16px;font-weight:750}
+#location-allow{background:var(--blue);color:#fff}
+#location-nese{background:rgba(118,118,128,.16);color:var(--blue)}
+.map-controls{top:calc(196px + var(--safe-top))}
+.leaflet-top.leaflet-left{top:calc(196px + var(--safe-top));left:calc(10px + var(--safe-left))}
+#nav-panel{top:calc(196px + var(--safe-top))}
+#panel[data-state="compact"]{height:168px}
+#panel[data-state="medium"]{height:46dvh}
+#panel[data-state="expanded"]{height:calc(100dvh - 196px - var(--safe-top))}
+.sheet-head{min-height:44px;padding-top:10px}
+@media (max-height:700px){
+ #panel[data-state="medium"]{height:42dvh}
+ #top-search .field-destination input{min-height:54px}
+ .vehicle p{display:none}.chips{margin-bottom:8px}
+}
+@media (min-width:761px){
+ #top-search{width:min(640px,calc(100% - 32px))}
+ #location-card{top:calc(202px + var(--safe-top))}
+ .map-controls{top:calc(202px + var(--safe-top))}
+ #nav-panel{top:202px}
+ #panel[data-state="expanded"]{height:calc(100dvh - 214px)}
+}
+
+
+#app:has(#stop-field:not([hidden])) .map-controls,
+#app:has(#stop-field:not([hidden])) .leaflet-top.leaflet-left{top:calc(252px + var(--safe-top))}
+#app:has(#top-stops.show) .map-controls{top:calc(252px + var(--safe-top))}
 </style>
 <script>
 /* @preserve
@@ -1031,6 +1096,48 @@ button.poi-item:active,button.alt-item:active,button.saved-item:active{backgroun
     </button>
   </div>
 
+  <section id="top-search" class="glass" aria-label="Ricerca percorso">
+    <div class="search-card" id="search-card">
+      <div class="field field-destination">
+        <span class="dot dot-b" aria-hidden="true"></span>
+        <label for="to-input">Destinazione</label>
+        <input id="to-input" type="text" autocomplete="off" spellcheck="false"
+               placeholder="Dove vuoi andare?" value="Verona">
+      </div>
+      <div class="field field-from">
+        <span class="dot dot-a" aria-hidden="true"></span>
+        <label for="from-input">Partenza</label>
+        <input id="from-input" type="text" autocomplete="off" spellcheck="false"
+               placeholder="Partenza" value="Nese, Alzano Lombardo">
+        <button class="icon-btn" id="locate-btn" type="button" title="Usa la mia posizione" aria-label="Usa la mia posizione come partenza">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/><circle cx="12" cy="12" r="7.5"/></svg>
+        </button>
+      </div>
+      <div class="field field-stop" id="stop-field" hidden>
+        <span class="dot" style="background:#34c759" aria-hidden="true"></span>
+        <label for="stop-input">Nuova tappa</label>
+        <input id="stop-input" type="text" autocomplete="off" spellcheck="false" placeholder="Cerca la tappa da aggiungere">
+        <button class="icon-btn" id="stop-cancel" type="button" title="Annulla tappa" aria-label="Annulla aggiunta tappa">×</button>
+      </div>
+      <div class="suggestions" id="suggestions" role="listbox" aria-label="Suggerimenti"></div>
+    </div>
+    <div class="top-actions"><button id="add-stop-top" type="button">＋ Aggiungi tappa</button><div class="swap-row">
+      <button class="swap-btn" id="swap-btn" type="button">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v13M7 4L4 7M7 4l3 3M17 20V7M17 20l3-3M17 20l-3-3"/></svg>
+        Inverti
+      </button>
+    </div>
+    </div><div id="top-stops" aria-label="Tappe del percorso"></div>
+  </section>
+  <section id="location-card" class="glass" role="dialog" aria-labelledby="location-title" hidden>
+    <h2 id="location-title">Consenti la posizione</h2>
+    <p>Uso la tua posizione come partenza del camper e centro la mappa su di te. Resta sul telefono: non viene salvata né inviata a noi.</p>
+    <div class="location-actions">
+      <button id="location-allow" type="button">Consenti posizione</button>
+      <button id="location-nese" type="button">Usa Nese come partenza</button>
+    </div>
+  </section>
+
   <!-- ================= BOTTOM SHEET ================= -->
   <aside id="panel" class="glass" data-state="medium" aria-label="Pannello percorso camper">
     <div class="sheet-head" id="sheet-head" role="button" tabindex="0" aria-label="Trascina per espandere o ridurre il pannello">
@@ -1058,32 +1165,6 @@ button.poi-item:active,button.alt-item:active,button.saved-item:active{backgroun
       <span class="chip">Lunghezza <b>6,3 m</b></span>
       <span class="chip">Larghezza <b>2,3 m</b></span>
       <span class="chip">Max <b>90 km/h</b></span>
-    </div>
-
-    <!-- Ricerca partenza / destinazione -->
-    <div class="search-card" id="search-card">
-      <div class="field">
-        <span class="dot dot-a" aria-hidden="true"></span>
-        <label for="from-input">Partenza</label>
-        <input id="from-input" type="text" autocomplete="off" spellcheck="false"
-               placeholder="Cerca un luogo o un indirizzo" value="Nese, Alzano Lombardo">
-        <button class="icon-btn" id="locate-btn" type="button" title="Usa la mia posizione" aria-label="Usa la mia posizione come partenza">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/><circle cx="12" cy="12" r="7.5"/></svg>
-        </button>
-      </div>
-      <div class="field">
-        <span class="dot dot-b" aria-hidden="true"></span>
-        <label for="to-input">Destinazione</label>
-        <input id="to-input" type="text" autocomplete="off" spellcheck="false"
-               placeholder="Cerca un luogo o un indirizzo" value="Verona">
-      </div>
-      <div class="suggestions" id="suggestions" role="listbox" aria-label="Suggerimenti"></div>
-    </div>
-    <div class="swap-row">
-      <button class="swap-btn" id="swap-btn" type="button">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v13M7 4L4 7M7 4l3 3M17 20V7M17 20l3-3M17 20l-3-3"/></svg>
-        Inverti partenza e destinazione
-      </button>
     </div>
 
     <div class="sheet-extra">
@@ -1439,7 +1520,7 @@ const state = {
 
 /* ---------------- Elementi UI ---------------- */
 const $ = (id) => document.getElementById(id);
-const fromInput = $("from-input"), toInput = $("to-input");
+const fromInput = $("from-input"), toInput = $("to-input"), stopInput = $("stop-input");
 const suggestionsBox = $("suggestions");
 const statusEl = $("status"), calcBtn = $("calc-btn");
 
@@ -1539,7 +1620,7 @@ function onMarkerDrag(which, marker, input) {
 onMarkerDrag("from", markerFrom, fromInput);
 onMarkerDrag("to", markerTo, toInput);
 /* Inquadratura iniziale sulla demo, così A e B sono subito visibili */
-map.fitBounds([[state.from.lat, state.from.lon], [state.to.lat, state.to.lon]], { padding: [42, 42] });
+map.fitBounds([[state.from.lat, state.from.lon], [state.to.lat, state.to.lon]], { paddingTopLeft: [28, 220], paddingBottomRight: [28, Math.round(window.innerHeight * 0.40)] });
 
 /* ---------------- Ricerca luoghi: Photon con suggerimenti ---------------- */
 let searchTimer = null, searchSeq = 0;
@@ -1588,11 +1669,19 @@ function hideSuggestions() { suggestionsBox.classList.remove("open"); state.sugg
 function pickSuggestion(i) {
   const it = state.suggestions[i];
   if (!it || !state.activeField) return;
+  if (state.activeField === "stop") {
+    hideSuggestions();
+    stopInput.value = "";
+    $("stop-field").hidden = true;
+    addStop({ label: it.label, lat: it.lat, lon: it.lon }, true);
+    return;
+  }
   state[state.activeField] = { label: it.label, lat: it.lat, lon: it.lon };
   (state.activeField === "from" ? fromInput : toInput).value = it.label;
   syncMarkers();
   hideSuggestions();
   map.panTo([it.lat, it.lon]);
+  if (state.from && state.to) calculateRoute();
 }
 
 function wireSearch(input, field) {
@@ -1601,7 +1690,7 @@ function wireSearch(input, field) {
     state.activeField = field;
     /* Testo modificato a mano: il punto scelto non è più valido finché
        non si sceglie un suggerimento (o si calcola: prima corrispondenza). */
-    state[field] = null;
+    if (field !== "stop") state[field] = null;
     const q = input.value.trim();
     clearTimeout(searchTimer);
     if (q.length < 2) { hideSuggestions(); return; }
@@ -1627,6 +1716,7 @@ function wireSearch(input, field) {
     } else if (e.key === "Enter") {
       e.preventDefault();
       if (state.suggestions.length) pickSuggestion(state.highlight >= 0 ? state.highlight : 0);
+      else if (field === "stop") addStopFromText();
       else calculateRoute();
     } else if (e.key === "Escape") hideSuggestions();
   });
@@ -1634,6 +1724,7 @@ function wireSearch(input, field) {
 }
 wireSearch(fromInput, "from");
 wireSearch(toInput, "to");
+wireSearch(stopInput, "stop");
 
 function syncMarkers() {
   if (state.from) markerFrom.setLatLng([state.from.lat, state.from.lon]);
@@ -1648,21 +1739,8 @@ $("swap-btn").addEventListener("click", () => {
   if (state.from && state.to) calculateRoute();
 });
 
-/* Posizione attuale come partenza */
-$("locate-btn").addEventListener("click", () => {
-  if (!navigator.geolocation) { setStatus("Geolocalizzazione non disponibile su questo dispositivo.", true); return; }
-  setStatus("Cerco la tua posizione…");
-  navigator.geolocation.getCurrentPosition(
-    (pos) => {
-      state.from = { label: "La mia posizione", lat: pos.coords.latitude, lon: pos.coords.longitude };
-      fromInput.value = "La mia posizione";
-      syncMarkers(); map.panTo([state.from.lat, state.from.lon]);
-      setStatus("Partenza impostata sulla tua posizione.");
-    },
-    () => setStatus("Posizione non disponibile: controlla i permessi del browser.", true),
-    { enableHighAccuracy: true, timeout: 10000 }
-  );
-});
+/* Posizione attuale come partenza: funzione definita sotto (permessi all'avvio) */
+$("locate-btn").addEventListener("click", () => requestStartPosition(true));
 
 /* ---------------- Routing Valhalla (profilo truck) ---------------- */
 /* Decodifica della shape Valhalla (polilinea precisione 6) */
@@ -1821,7 +1899,7 @@ function drawRoute(coords, maneuvers) {
       weight: 6, opacity: 0.98, lineJoin: "round", lineCap: "round"
     }).addTo(routeLayer);
   });
-  map.fitBounds(L.latLngBounds(coords), { paddingTopLeft: [36, 70], paddingBottomRight: [36, Math.round(window.innerHeight * 0.42)] });
+  map.fitBounds(L.latLngBounds(coords), { paddingTopLeft: [28, 220], paddingBottomRight: [36, Math.round(window.innerHeight * 0.42)] });
 }
 
 function renderTollTable(segments) {
@@ -1983,23 +2061,7 @@ $("tariff-input").addEventListener("input", (e) => {
 /* Pulsante GPS fluttuante: centra sulla posizione reale (pallino blu),
    senza cambiare partenza/destinazione. */
 let gpsMarker = null;
-$("gps-btn").addEventListener("click", () => {
-  if (!navigator.geolocation) { setStatus("Geolocalizzazione non disponibile su questo dispositivo.", true); return; }
-  setStatus("Cerco la tua posizione…");
-  navigator.geolocation.getCurrentPosition(
-    (pos) => {
-      const ll = [pos.coords.latitude, pos.coords.longitude];
-      if (!gpsMarker) {
-        gpsMarker = L.marker(ll, { icon: L.divIcon({ className: "", iconSize: [20, 20], iconAnchor: [10, 10], html: '<div class="gps-dot"></div>' }) })
-          .addTo(map).bindTooltip("La mia posizione");
-      } else gpsMarker.setLatLng(ll);
-      map.flyTo(ll, Math.max(map.getZoom(), 14));
-      setStatus("Posizione trovata. Per usarla come partenza tocca il mirino nel campo Partenza.");
-    },
-    () => setStatus("Posizione non disponibile: controlla i permessi del browser.", true),
-    { enableHighAccuracy: true, timeout: 10000 }
-  );
-});
+$("gps-btn").addEventListener("click", () => requestStartPosition(true));
 
 /* Toggle rapido "Evita pedaggi" fluttuante, sincronizzato con l'interruttore */
 const avoidTollsBtn = $("avoid-tolls-btn"), avoidTollsSwitch = $("avoid-tolls");
@@ -2051,8 +2113,8 @@ sheetHead.addEventListener("keydown", (e) => {
   setSheetState(SHEET_STATES[(i + 1) % SHEET_STATES.length]);
 });
 /* Toccando un campo ricerca il foglio si apre almeno a medio */
-[fromInput, toInput].forEach((inp) => inp.addEventListener("focus", () => {
-  if (panel.dataset.state === "compact") setSheetState("medium");
+[fromInput, toInput, stopInput].forEach((inp) => inp.addEventListener("focus", () => {
+  if (window.innerWidth <= 760) setSheetState("compact");
 }));
 
 /* Demo precaricata Nese -> Verona: calcolata subito all'apertura */
@@ -2583,25 +2645,53 @@ async function loadZtl() {
 }
 
 /* ---------------- Tappe intermedie + tappe notte ---------------- */
-function renderStops() {
-  var box = $("stops-list");
+function moveStop(i, dir) {
+  var j = i + dir;
+  if (j < 0 || j >= state.stops.length) return;
+  var tmp = state.stops[i]; state.stops[i] = state.stops[j]; state.stops[j] = tmp;
+  renderStops();
+  if (state.from && state.to) calculateRoute();
+}
+function bindStopButtons(box) {
   if (!box) return;
-  if (!state.stops.length) {
-    box.innerHTML = '<div class="empty-note">Nessuna tappa intermedia: il percorso va diretto alla destinazione.</div>';
-    return;
-  }
-  box.innerHTML = state.stops.map(function (s, i) {
-    return '<div class="saved-item"><div class="item-grow"><div class="item-title">Tappa ' + (i + 1) +
-      " · " + escapeHtml(s.label) + '</div><div class="item-sub">Il percorso passa di qui prima della destinazione</div></div>' +
-      '<div class="item-actions"><button type="button" class="chip-btn small danger" data-remove-stop="' + i + '">Rimuovi</button></div></div>';
-  }).join("");
-  box.querySelectorAll("[data-remove-stop]").forEach(function (btn) {
+  box.querySelectorAll("[data-stop-act]").forEach(function (btn) {
     btn.addEventListener("click", function () {
-      state.stops.splice(Number(btn.dataset.removeStop), 1);
-      renderStops();
-      if (state.from && state.to) calculateRoute();
+      var i = Number(btn.dataset.i), act = btn.dataset.stopAct;
+      if (act === "up") moveStop(i, -1);
+      else if (act === "down") moveStop(i, 1);
+      else if (act === "remove") {
+        state.stops.splice(i, 1); renderStops();
+        if (state.from && state.to) calculateRoute();
+      }
     });
   });
+}
+function stopButtonsHtml(i) {
+  return '<span class="stop-actions">' +
+    '<button type="button" data-stop-act="up" data-i="' + i + '" aria-label="Sposta tappa su" ' + (i === 0 ? "disabled" : "") + '>↑</button>' +
+    '<button type="button" data-stop-act="down" data-i="' + i + '" aria-label="Sposta tappa giù" ' + (i === state.stops.length - 1 ? "disabled" : "") + '>↓</button>' +
+    '<button type="button" class="remove" data-stop-act="remove" data-i="' + i + '" aria-label="Elimina tappa">×</button></span>';
+}
+function renderStops() {
+  var box = $("stops-list"), top = $("top-stops");
+  if (top) {
+    top.classList.toggle("show", !!state.stops.length);
+    top.innerHTML = state.stops.map(function (st, i) {
+      return '<div class="top-stop"><span class="grow">Tappa ' + (i + 1) + ' · ' + escapeHtml(st.label) + '</span>' + stopButtonsHtml(i) + '</div>';
+    }).join("");
+    bindStopButtons(top);
+  }
+  if (!box) return;
+  if (!state.stops.length) {
+    box.innerHTML = '<div class="empty-note">Nessuna tappa intermedia: il percorso va diretto alla destinazione. Tocca «＋ Aggiungi tappa» in alto vicino alla ricerca.</div>';
+    return;
+  }
+  box.innerHTML = state.stops.map(function (st, i) {
+    return '<div class="saved-item"><div class="item-grow"><div class="item-title">Tappa ' + (i + 1) +
+      " · " + escapeHtml(st.label) + '</div><div class="item-sub">Il percorso passa di qui prima della destinazione</div></div>' +
+      stopButtonsHtml(i) + '</div>';
+  }).join("");
+  bindStopButtons(box);
 }
 function addStop(place, recalc) {
   var dup = state.stops.some(function (s) { return distM(s.lat, s.lon, place.lat, place.lon) < 200; });
@@ -2625,19 +2715,27 @@ async function searchPlaceFirst(query) {
   return { label: parts.filter(function (v, i) { return parts.indexOf(v) === i; }).join(", "),
            lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0] };
 }
-async function promptAddStop() {
-  var q = null;
-  try { q = window.prompt("Nome della tappa intermedia (paese, città o indirizzo):"); } catch (e) {}
-  if (!q || !q.trim()) return;
-  setStatus("Cerco la tappa «" + q.trim() + "»…");
+function openStopSearch() {
+  var f = $("stop-field");
+  f.hidden = false;
+  if (window.innerWidth <= 760) setSheetState("compact");
+  setTimeout(function () { stopInput.focus(); }, 60);
+  setStatus("Cerca la tappa: scegli un suggerimento e la aggiungo al percorso.");
+}
+async function addStopFromText() {
+  var q = stopInput.value.trim();
+  if (!q) return;
+  setStatus("Cerco la tappa «" + q + "»…");
   try {
-    var place = await searchPlaceFirst(q.trim());
-    if (!place) { setStatus("Tappa non trovata: prova con il nome del paese o della città.", true); return; }
+    var place = await searchPlaceFirst(q);
+    if (!place) { setStatus("Tappa non trovata: scegli un suggerimento dall'elenco.", true); return; }
+    stopInput.value = ""; $("stop-field").hidden = true; hideSuggestions();
     addStop(place, true);
   } catch (err) {
     setStatus("Ricerca tappa non riuscita: controlla la connessione e riprova.", true);
   }
 }
+function promptAddStop() { openStopSearch(); }
 async function loadNightStops() {
   var r = state.lastRoute, cum = lastCumKm();
   if (!r || !cum) { setStatus("Calcola prima un percorso, poi suggerisco le tappe notte.", true); return; }
@@ -3188,6 +3286,8 @@ document.querySelectorAll("[data-poi]").forEach(function (btn) {
 onId("bridges-btn", "click", function () { setActiveChip($("bridges-btn")); checkLowBridges({ silent: false }); });
 onId("ztl-btn", "click", function () { setActiveChip($("ztl-btn")); loadZtl(); });
 onId("add-stop", "click", promptAddStop);
+onId("add-stop-top", "click", openStopSearch);
+onId("stop-cancel", "click", function(){ stopInput.value=""; $("stop-field").hidden=true; hideSuggestions(); });
 onId("night-stops", "click", loadNightStops);
 onId("consumption", "input", updateTotalCost);
 onId("fuel-price", "input", updateTotalCost);
@@ -3231,6 +3331,68 @@ window.renderStops = renderStops;
 window.renderSaved = renderSaved;
 window.addHistory = addHistory;
 window.stopNav = stopNav;
+
+
+/* ---------------- Permessi posizione all'ingresso ---------------- */
+function hideLocationCard(){ var c=$("location-card"); if(c) c.hidden=true; }
+function showLocationCard(){ var c=$("location-card"); if(c) c.hidden=false; }
+function applyStartPosition(pos, recalc) {
+  var ll=[pos.coords.latitude,pos.coords.longitude];
+  state.from={label:"La mia posizione",lat:ll[0],lon:ll[1]};
+  fromInput.value="La mia posizione";
+  syncMarkers();
+  if (!gpsMarker) {
+    gpsMarker=L.marker(ll,{icon:L.divIcon({className:"",iconSize:[20,20],iconAnchor:[10,10],html:'<div class="gps-dot"></div>'})}).addTo(map).bindTooltip("La mia posizione");
+  } else gpsMarker.setLatLng(ll);
+  map.flyTo(ll,Math.max(map.getZoom(),13));
+  hideLocationCard();
+  try{localStorage.removeItem("camper-location-refused");}catch(e){}
+  setStatus("Partenza impostata sulla tua posizione.");
+  if (recalc && state.to) calculateRoute();
+}
+function requestStartPosition(recalc) {
+  hideLocationCard();
+  if (!navigator.geolocation) { setStatus("Geolocalizzazione non disponibile su questo dispositivo.",true); return; }
+  setStatus("Cerco la tua posizione…");
+  navigator.geolocation.getCurrentPosition(
+    function(pos){ applyStartPosition(pos,recalc); },
+    function(err){
+      try{localStorage.setItem("camper-location-refused","1");}catch(e){}
+      setStatus(err && err.code===1
+        ? "Posizione non consentita: parto da Nese. Puoi riprovare con il pulsante GPS."
+        : "Posizione non disponibile: parto da Nese. Puoi riprovare con il pulsante GPS.",true);
+    },
+    {enableHighAccuracy:true,timeout:12000,maximumAge:60000}
+  );
+}
+function useNeseStart() {
+  try{localStorage.setItem("camper-location-refused","1");}catch(e){}
+  state.from={label:CONFIG.demo.from.label,lat:CONFIG.demo.from.lat,lon:CONFIG.demo.from.lon};
+  fromInput.value=CONFIG.demo.from.label;
+  syncMarkers(); hideLocationCard();
+  map.flyTo([state.from.lat,state.from.lon],Math.max(map.getZoom(),11));
+  setStatus("Partenza impostata su Nese. Puoi usare la posizione quando vuoi con il pulsante GPS.");
+  if (state.to) calculateRoute();
+}
+onId("location-allow","click",function(){requestStartPosition(true);});
+onId("location-nese","click",useNeseStart);
+(function initLocationPermission(){
+  var params=new URLSearchParams(location.search);
+  if (params.has("from") || params.has("flat")) return; /* link condiviso: non sovrascrivere */
+  var refused=false;
+  try{refused=localStorage.getItem("camper-location-refused")==="1";}catch(e){}
+  if (refused) return;
+  if (!navigator.geolocation) return;
+  if (navigator.permissions && navigator.permissions.query) {
+    navigator.permissions.query({name:"geolocation"}).then(function(st){
+      if (st.state==="granted") requestStartPosition(true);
+      else if (st.state==="denied") { try{localStorage.setItem("camper-location-refused","1");}catch(e){} }
+      else showLocationCard();
+    }).catch(function(){ showLocationCard(); });
+  } else showLocationCard();
+})();
+window.addEventListener("resize",function(){ setTimeout(function(){map.invalidateSize();},120); });
+window.addEventListener("orientationchange",function(){ setTimeout(function(){map.invalidateSize();},250); });
 
 /* PWA: registra il service worker quando servita via https (GitHub Pages) */
 if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
